@@ -72,20 +72,20 @@
   </div>
   <div class="admin-card-body" style="padding:0;">
     <% institutions.forEach((inst, i) => { %>
-    <div style="border-bottom:1px solid var(--border);background:<%= i%2===0?'white':'var(--green-pale)' %>;">
+    <div style="border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
       <!-- Main row -->
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;">
         <div style="flex:1;min-width:180px;">
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.25rem;">
-            <span style="font-weight:700;font-size:0.9rem;color:var(--green-deep);"><%= inst.acronym %></span>
+            <span style="font-weight:700;font-size:0.9rem;color:var(--heading);"><%= inst.acronym %></span>
             <span class="badge <%= inst.type==='Federal'?'badge-blue':inst.type==='Private'?'badge-purple':'badge-green' %>" style="font-size:0.6rem;"><%= inst.type %></span>
             <span class="badge <%= inst.status==='Fully Accredited'?'badge-green':'badge-orange' %>" style="font-size:0.6rem;"><%= inst.status %></span>
           </div>
           <div style="font-size:0.78rem;color:var(--text-body);"><%= inst.name %></div>
           <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.2rem;">
-            📍 <%= inst.state %> &nbsp;·&nbsp;
-            🎓 Medical quota: <strong><%= inst.quota || 'N/A' %></strong>
-            <% if (inst.dental_quota > 0) { %>&nbsp;·&nbsp; 🦷 Dental: <strong><%= inst.dental_quota %></strong><% } %>
+            <%= inst.state %> &nbsp;·&nbsp;
+            Medical quota: <strong><%= inst.quota || 'N/A' %></strong>
+            <% if (inst.dental_quota > 0) { %>&nbsp;·&nbsp; Dental: <strong><%= inst.dental_quota %></strong><% } %>
           </div>
         </div>
         <!-- Quick edit toggle -->

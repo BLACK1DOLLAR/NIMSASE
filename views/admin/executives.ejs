@@ -56,7 +56,7 @@
         <div class="form-group">
           <label class="form-label">Photo</label>
           <div class="drop-zone" style="margin-bottom:0.5rem;">
-            <div class="drop-zone-icon">📸</div>
+            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
             <div class="drop-zone-text">Click or drag photo here</div>
             <div class="drop-zone-sub">JPG, PNG, WebP — max 5MB</div>
             <input type="file" name="photoFile" accept="image/*">
@@ -101,11 +101,11 @@
         <div style="padding:1.2rem;color:var(--text-muted);font-size:0.85rem;">No one in this category yet.</div>
         <% } %>
         <% group.members.forEach((exec, i) => { %>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:<%= i%2===0?'white':'var(--green-pale)' %>;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
           <div style="display:flex;align-items:center;gap:0.7rem;flex:1;min-width:160px;">
-            <div style="width:38px;height:38px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:var(--green-primary);flex-shrink:0;border:1px solid var(--border);"><%= exec.name.charAt(0) %></div>
+            <div style="width:38px;height:38px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:var(--link);flex-shrink:0;border:1px solid var(--border);"><%= exec.name.charAt(0) %></div>
             <div style="min-width:0;">
-              <div style="font-weight:700;font-size:0.88rem;color:var(--green-deep);"><%= exec.name %></div>
+              <div style="font-weight:700;font-size:0.88rem;color:var(--heading);"><%= exec.name %></div>
               <div style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;"><%= exec.category === 'past-coordinator' && exec.tenure ? exec.tenure + ' ' + exec.position : exec.position %></div>
               <div style="font-size:0.7rem;color:var(--text-muted);"><%= exec.school %></div>
             </div>
@@ -127,8 +127,8 @@
 <!-- ── DRAG & DROP REORDER ── -->
 <div class="admin-card">
   <div class="admin-card-header">
-    <h3>🔀 Drag & Drop Reorder</h3>
-    <button class="btn btn-gold btn-sm save-order-btn" id="saveOrderBtn" onclick="saveOrder()">💾 Save Order</button>
+    <h3>Drag & Drop Reorder</h3>
+    <button class="btn btn-gold btn-sm save-order-btn" id="saveOrderBtn" onclick="saveOrder()">Save Order</button>
   </div>
   <div class="admin-card-body">
     <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.2rem;">Drag people up or down to set the order they appear on the leadership page. Click <strong>Save Order</strong> when done.</p>
@@ -288,7 +288,7 @@ async function saveOrder() {
       btn.textContent = '✓ Saved!';
       btn.classList.add('visible');
       setTimeout(() => {
-        btn.textContent = '💾 Save Order';
+        btn.textContent = 'Save Order';
         btn.classList.remove('visible');
       }, 2000);
     }

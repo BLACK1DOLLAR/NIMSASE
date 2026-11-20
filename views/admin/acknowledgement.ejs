@@ -7,7 +7,7 @@
 
 <!-- ICT DIRECTOR -->
 <div class="admin-card">
-  <div class="admin-card-header"><h3>👑 ICT Director (Lead)</h3></div>
+  <div class="admin-card-header"><h3>ICT Director (Lead)</h3></div>
   <div class="admin-card-body">
     <form action="/admin/acknowledgement/director" method="POST" enctype="multipart/form-data">
       <div class="admin-form-grid">
@@ -22,7 +22,7 @@
           </div>
           <% } %>
           <div class="drop-zone">
-            <div class="drop-zone-icon">👤</div>
+            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
             <div class="drop-zone-text">Click or drag the Director's photo</div>
             <div class="drop-zone-sub">JPG, PNG, WebP — square image works best</div>
             <input type="file" name="photoFile" accept="image/*">
@@ -55,7 +55,7 @@
 
 <!-- WEB DEVELOPER (FEATURED) -->
 <div class="admin-card">
-  <div class="admin-card-header"><h3>💻 Web Developer (Featured)</h3></div>
+  <div class="admin-card-header"><h3>Web Developer (Featured)</h3></div>
   <div class="admin-card-body">
     <form action="/admin/acknowledgement/webdev" method="POST" enctype="multipart/form-data">
       <div class="admin-form-grid">
@@ -70,7 +70,7 @@
           </div>
           <% } %>
           <div class="drop-zone">
-            <div class="drop-zone-icon">💻</div>
+            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
             <div class="drop-zone-text">Click or drag the Web Developer's photo</div>
             <div class="drop-zone-sub">JPG, PNG, WebP — square image works best</div>
             <input type="file" name="photoFile" accept="image/*">
@@ -110,7 +110,7 @@
         <div class="form-group" style="grid-column:1/-1;">
           <label class="form-label">Profile Picture</label>
           <div class="drop-zone">
-            <div class="drop-zone-icon">📷</div>
+            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
             <div class="drop-zone-text">Click or drag a photo</div>
             <div class="drop-zone-sub">JPG, PNG, WebP — square image works best</div>
             <input type="file" name="photoFile" accept="image/*">
@@ -143,17 +143,17 @@
   </div>
   <div class="admin-card-body" style="padding:0;">
     <% collaborators.forEach((c, i) => { %>
-    <div style="border-bottom:1px solid var(--border);background:<%= i%2===0?'white':'var(--green-pale)' %>;">
+    <div style="border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
       <!-- Main row -->
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;">
         <% if (c.photo) { %>
           <img src="<%= c.photo %>" alt="<%= c.name %>" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex-shrink:0;">
         <% } else { %>
-          <div style="width:48px;height:48px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--green-primary);flex-shrink:0;"><%= c.name.charAt(0) %></div>
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--link);flex-shrink:0;"><%= c.name.charAt(0) %></div>
         <% } %>
         <div style="flex:1;min-width:160px;">
-          <div style="font-weight:700;font-size:0.9rem;color:var(--green-deep);"><%= c.name %></div>
-          <% if (c.role) { %><div style="font-size:0.74rem;color:var(--gold-dark);font-weight:600;"><%= c.role %></div><% } %>
+          <div style="font-weight:700;font-size:0.9rem;color:var(--heading);"><%= c.name %></div>
+          <% if (c.role) { %><div style="font-size:0.74rem;color:var(--gold-text);font-weight:600;"><%= c.role %></div><% } %>
           <% if (c.bio) { %><div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.2rem;"><%= c.bio %></div><% } %>
         </div>
         <button class="btn btn-sm btn-outline-gold" onclick="toggleEdit('<%= c._id %>')">Edit</button>

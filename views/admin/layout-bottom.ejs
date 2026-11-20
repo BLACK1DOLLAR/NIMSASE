@@ -25,11 +25,19 @@ if (adminClose)     adminClose.addEventListener('click', closeSidebar);
 if (adminOverlay)   adminOverlay.addEventListener('click', closeSidebar);
 
 // Mark active nav item
-document.querySelectorAll('.admin-nav-item').forEach(link => {
-  if (link.href && window.location.pathname === new URL(link.href, window.location).pathname) {
-    link.classList.add('active');
-  }
-});
+function markActive() {
+  document.querySelectorAll('.admin-nav-item').forEach(link => {
+    const u = new URL(link.href, window.location);
+    const on = window.location.pathname === u.pathname && window.location.hash === u.hash;
+    link.classList.toggle('active', on);
+    if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  });
+}
+markActive();
+window.addEventListener('hashchange', markActive);
+// Close the mobile drawer after choosing a destination
+document.querySelectorAll('.admin-nav-item').forEach(l => l.addEventListener('click', () => { if (window.innerWidth <= 1024) closeSidebar(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && adminSidebar.classList.contains('open')) closeSidebar(); });
 </script>
 </body>
 </html>
