@@ -37,10 +37,10 @@ export default function Campaigns() {
 
       <section className="section">
         <div className="container">
-          <Reveal style={{ background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(201,168,76,0.2)', marginBottom: '4rem' }}>
+          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(201,168,76,0.2)', marginBottom: '4rem' }}>
             <div className="grid-2" style={{ gap: '2rem', alignItems: 'center' }}>
               <div>
-                <div className="eyebrow" style={{ background: 'rgba(201,168,76,0.14)', border: '1px solid rgba(201,168,76,0.4)', color: 'var(--gold)' }}>Flagship Program</div>
+                <div className="eyebrow" style={{ color: 'var(--gold)' }}>Flagship Program</div>
                 <h2 style={{ color: 'white', margin: '1rem 0 0.8rem' }}>MAK NiMSA Health Week</h2>
                 <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '1rem' }}>Named in honour of <strong style={{ color: 'var(--gold)' }}>Mustapha, Aisha, and Kabiru</strong> — three medical students tragically lost in the 2023 boat mishap.</p>
                 <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="btn btn-gold">Volunteer for Next Edition →</a>
@@ -69,7 +69,7 @@ export default function Campaigns() {
                 </div>
                 <div style={{ padding: '1.5rem' }}>
                   <h3 style={{ fontSize: '1rem', marginBottom: '0.35rem' }}>{c.title}</h3>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--gold-text)', fontWeight: 600, marginBottom: '0.7rem' }}>📍 {c.states}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--gold-text)', fontWeight: 600, marginBottom: '0.7rem' }}>{c.states}</div>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>{c.desc}</p>
                   <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="btn btn-sm btn-green">Volunteer →</a>
                 </div>

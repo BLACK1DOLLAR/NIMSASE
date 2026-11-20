@@ -26,13 +26,13 @@ export default function Bulletin() {
       <section className="section">
         <div className="container">
           {featured && (
-            <Reveal className="grid-2" style={{ background: 'linear-gradient(140deg,var(--green-deep),#003a00 60%,#005200)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(201,168,76,0.25)', marginBottom: '4rem' }}>
+            <Reveal className="grid-2" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),#003a00 60%,#005200)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(201,168,76,0.25)', marginBottom: '4rem' }}>
               <div>
                 <span className="badge badge-gold">{featured.issue} — Latest Issue</span>
                 <h2 style={{ color: 'white', margin: '1rem 0 0.8rem' }}>{featured.title}</h2>
                 <p style={{ color: 'rgba(255,255,255,0.72)', marginBottom: '1.5rem' }}>{featured.summary}</p>
                 <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                  <a href={featured.pdfUrl} target="_blank" rel="noopener" className="btn btn-gold">📥 Download PDF</a>
+                  <a href={featured.pdfUrl} target="_blank" rel="noopener" className="btn btn-gold">Download PDF</a>
                   <a href={featured.pdfUrl} target="_blank" rel="noopener" className="btn btn-outline" style={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)' }}>👁 Read Online</a>
                 </div>
               </div>
@@ -70,7 +70,7 @@ export default function Bulletin() {
                       <div style={{ fontWeight: 700, fontSize: '0.93rem', marginBottom: '0.4rem' }}>{b.title}</div>
                       <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.8rem' }}>{b.summary?.slice(0, 80)}...</p>
                       <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <a href={b.pdfUrl} target="_blank" rel="noopener" className="btn btn-sm btn-gold">📥 Download</a>
+                        <a href={b.pdfUrl} target="_blank" rel="noopener" className="btn btn-sm btn-gold">Download</a>
                         <a href={b.pdfUrl} target="_blank" rel="noopener" className="btn btn-sm btn-outline-gold">Read</a>
                       </div>
                     </div>

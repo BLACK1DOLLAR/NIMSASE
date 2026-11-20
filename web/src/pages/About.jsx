@@ -51,13 +51,13 @@ export default function About() {
                 <p><strong>Terminology Note:</strong> We are a <em>Region</em>, not a zone. Our governance is led by the <em>Regional Coordinator</em> — not a "president." The RC coordinates and governs the region through the <strong>Regional Executive Council (REC)</strong>.</p>
               </div>
             </Reveal>
-            <Reveal delay={0.15} style={{ background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2.5rem', textAlign: 'center', color: 'white' }}>
+            <Reveal delay={0.15} style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2.5rem', textAlign: 'center', color: 'white' }}>
               <img src="/logo.jpg" alt="NiMSA SE" width="100" height="100" style={{ borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--gold)', margin: '0 auto 1rem' }} />
               <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '1.1rem' }}>"Ever Solid Region"</div>
               <div style={{ width: 40, height: 1, background: 'var(--gold)', margin: '0.8rem auto' }} />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem' }}>
                 {[{ v: '1968', l: 'Founded' }, { v: String(schoolCount), l: 'MSAs' }, { v: '5', l: 'SE States' }, { v: 'IFMSA', l: 'Global Body' }].map(s => (
-                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', border: '1px solid rgba(201,168,76,0.2)' }}>
+                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', borderRadius: 'var(--radius-control)', border: '1px solid rgba(201,168,76,0.2)' }}>
                     <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--gold)' }}>{s.v}</div>
                     <div style={{ fontSize: '0.62rem', opacity: 0.55, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{s.l}</div>
                   </div>
@@ -90,9 +90,9 @@ export default function About() {
 
       <section className="section">
         <div className="container">
-          <Reveal style={{ background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(201,168,76,0.2)' }}>
+          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(201,168,76,0.2)' }}>
             <div style={{ maxWidth: 680 }}>
-              <div className="eyebrow" style={{ background: 'rgba(201,168,76,0.15)', border: '1px solid rgba(201,168,76,0.4)', color: 'var(--gold)' }}>In Memoriam</div>
+              <div className="eyebrow" style={{ color: 'var(--gold)' }}>In Memoriam</div>
               <h2 style={{ color: 'white', margin: '1rem 0' }}>The MAK NiMSA Health Week</h2>
               <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '1rem' }}>
                 In 2023, NiMSA lost three of its own — <strong style={{ color: 'var(--gold)' }}>Mustapha, Aisha, and Kabiru</strong> — in a tragic boat mishap. To honour their memory, NiMSA's annual Health Week was renamed the <strong>"MAK NiMSA Health Week."</strong>

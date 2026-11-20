@@ -19,7 +19,7 @@ function EventCard({ event, i }) {
       </div>
       <div style={{ padding: '1.2rem' }}>
         <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.05rem', marginBottom: '0.4rem' }}>{event.title}</div>
-        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.7rem' }}>🕐 {event.time} · 📍 {event.location}</div>
+        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.7rem' }}>{event.time} · {event.location}</div>
         <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>{event.description}</p>
       </div>
       <div style={{ padding: '0.8rem 1.2rem', borderTop: '1px solid var(--green-light)' }}>

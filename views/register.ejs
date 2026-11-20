@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+  <%- include('partials/theme-head') %>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+<%- include('partials/theme-toggle', { floating: true }) %>
 <div class="auth-page">
   <div class="auth-panel">
     <div class="auth-panel-brand">

@@ -32,8 +32,8 @@ export default function Home() {
       </Helmet>
 
       <ZoomHero images={heroImages} watermark={settings.watermarkImage} watermarkText={settings.watermarkText}>
-        <Reveal as="div" className="eyebrow" style={{ background: 'rgba(201,168,76,0.18)', border: '1px solid rgba(201,168,76,0.6)', color: 'var(--gold)' }}>
-          🏆 Ever Solid Region of NiMSA
+        <Reveal as="div" className="eyebrow" style={{ color: 'var(--gold)' }}>
+          Ever Solid Region of NiMSA
         </Reveal>
         <Reveal delay={0.1}>
           <h1 style={{ color: 'white', maxWidth: 760 }}>
@@ -68,7 +68,7 @@ export default function Home() {
             {QUICK_ACTIONS.map((a, i) => (
               <Reveal key={a.to} delay={i * 0.06} style={{ height: '100%' }}>
                 <Link to={a.to} className="card" style={{ padding: '1.6rem', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100%', boxSizing: 'border-box' }}>
-                  <div style={{ width: 52, height: 52, background: a.bg, color: a.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.8rem' }}>
+                  <div style={{ width: 52, height: 52, borderRadius: 12, background: a.bg, color: a.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.8rem' }}>
                     <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
                   </div>
                   <div style={{ fontWeight: 700, color: 'var(--heading)', fontSize: '0.9rem' }}>{a.title}</div>
@@ -101,7 +101,7 @@ export default function Home() {
                   </div>
                   <div style={{ padding: '1.2rem' }}>
                     <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--heading)', fontSize: '1.05rem', marginBottom: '0.4rem' }}>{ev.title}</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.7rem' }}>🕐 {ev.time} · 📍 {ev.location}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.7rem' }}>{ev.time} · {ev.location}</div>
                     <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>{ev.description?.slice(0, 100)}...</p>
                   </div>
                   <div style={{ padding: '0.8rem 1.2rem', borderTop: '1px solid var(--green-light)' }}>
@@ -132,12 +132,12 @@ export default function Home() {
               </p>
               <Magnetic as={Link} to="/about" className="btn btn-green">Learn More About Us</Magnetic>
             </Reveal>
-            <Reveal delay={0.15} style={{ background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2rem', textAlign: 'center', color: 'white' }}>
+            <Reveal delay={0.15} style={{ background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', padding: '2rem', textAlign: 'center', color: 'white' }}>
               <img src="/logo.jpg" alt="NiMSA SE" width="90" height="90" style={{ borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--gold)', margin: '0 auto 1rem' }} />
               <div style={{ fontSize: '0.9rem', opacity: 0.8 }}>South East Region</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem', marginTop: '1.5rem' }}>
                 {[{ v: schoolCount, l: 'Schools' }, { v: '5', l: 'States' }, { v: '1968', l: 'Founded' }, { v: 'IFMSA', l: 'Member' }].map(s => (
-                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', border: '1px solid rgba(201,168,76,0.2)' }}>
+                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', borderRadius: 'var(--radius-control)', border: '1px solid rgba(201,168,76,0.2)' }}>
                     <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', fontWeight: 700, color: 'var(--gold)' }}>{s.v}</div>
                     <div style={{ fontSize: '0.65rem', opacity: 0.65, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.l}</div>
                   </div>
@@ -214,13 +214,13 @@ export default function Home() {
       {bulletin && (
         <section className="section">
           <div className="container">
-            <Reveal className="grid-2" style={{ background: 'linear-gradient(140deg,var(--green-deep),#005200)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(201,168,76,0.25)' }}>
+            <Reveal className="grid-2" style={{ background: 'linear-gradient(140deg,var(--green-deep),#005200)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(201,168,76,0.25)' }}>
               <div>
                 <span className="badge badge-gold">{bulletin.issue}</span>
                 <h2 style={{ color: 'white', margin: '0.8rem 0' }}>{bulletin.title}</h2>
                 <p style={{ color: 'rgba(255,255,255,0.72)', marginBottom: '1.5rem' }}>{bulletin.summary}</p>
                 <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                  <a href={bulletin.pdfUrl} target="_blank" rel="noopener" className="btn btn-gold">📥 Download Issue</a>
+                  <a href={bulletin.pdfUrl} target="_blank" rel="noopener" className="btn btn-gold">Download Issue</a>
                   <Link to="/bulletin" className="btn btn-outline" style={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)' }}>View Archive</Link>
                 </div>
               </div>
