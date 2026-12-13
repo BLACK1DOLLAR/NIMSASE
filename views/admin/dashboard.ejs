@@ -17,11 +17,12 @@
 %>
 
 <!-- ── Stats ── -->
-<div class="stats three">
+<% const _next = (typeof upcomingList !== 'undefined' && upcomingList && upcomingList.length) ? upcomingList : (_s.nextEvent ? [_s.nextEvent] : []); %>
+<div class="stats <%= _next.length ? 'three' : 'two' %>">
+  <% if (_next.length) { %>
   <a class="stat hero" href="/admin/events">
     <span class="lab-row"><span class="lab">Upcoming events</span><span class="nbadge" aria-label="<%= _s.upcoming || 0 %> upcoming"><%= _s.upcoming || 0 %></span></span>
     <span class="go" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-    <% const _next = (typeof upcomingList !== 'undefined' && upcomingList && upcomingList.length) ? upcomingList : (_s.nextEvent ? [_s.nextEvent] : []); %>
     <% if (_next.length) { %>
     <span class="ev-list">
       <% _next.slice(0, 3).forEach(ev => { const n = daysTo(ev.date); %>
@@ -36,6 +37,7 @@
     <span class="sub"><span>Nothing scheduled yet</span></span>
     <% } %>
   </a>
+  <% } %>
   <div class="stat attn" id="attention">
     <span class="lab-row"><span class="lab">Needs attention</span><% if (_att.length) { %><span class="nbadge warn" aria-label="<%= _att.length %> items"><%= _att.length %></span><% } %></span>
     <% if (_att.length) { %>

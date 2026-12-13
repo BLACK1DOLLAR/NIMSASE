@@ -760,3 +760,8 @@ dialog.confirm.closing{transform:scale(.96);opacity:0}
 }
 .a-search-results .ic{position:static;transform:none;left:auto;top:auto;pointer-events:none}
 @media (max-width:767px){.items .card-img:not(:has(img)):not(.portrait){width:56px;min-width:56px;height:auto}}
+.stats.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media (max-width:767px){.stats.two{grid-template-columns:minmax(0,1fr)}}
+/* collapse control: a plain chevron, no box */
+html.side-collapsed .a-collapse{background:transparent}
+.a-collapse .ic{width:18px;height:18px}
