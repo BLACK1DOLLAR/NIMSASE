@@ -137,7 +137,7 @@ export default function Home() {
               <div style={{ fontSize: '0.9rem', opacity: 0.8 }}>South East Region</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem', marginTop: '1.5rem' }}>
                 {[{ v: schoolCount, l: 'Schools' }, { v: '5', l: 'States' }, { v: '1968', l: 'Founded' }, { v: 'IFMSA', l: 'Member' }].map(s => (
-                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', borderRadius: 'var(--radius-control)', border: '1px solid rgba(201,168,76,0.2)' }}>
+                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', borderRadius: 'var(--radius-control)', border: '1px solid rgba(146,255,95,0.2)' }}>
                     <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', fontWeight: 700, color: 'var(--gold)' }}>{s.v}</div>
                     <div style={{ fontSize: '0.65rem', opacity: 0.65, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.l}</div>
                   </div>
@@ -214,7 +214,7 @@ export default function Home() {
       {bulletin && (
         <section className="section">
           <div className="container">
-            <Reveal className="grid-2" style={{ background: 'linear-gradient(140deg,var(--green-deep),#005200)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(201,168,76,0.25)' }}>
+            <Reveal className="grid-2" style={{ background: 'linear-gradient(140deg,var(--green-deep),#0F3B27)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(146,255,95,0.25)' }}>
               <div>
                 <span className="badge badge-gold">{bulletin.issue}</span>
                 <h2 style={{ color: 'white', margin: '0.8rem 0' }}>{bulletin.title}</h2>

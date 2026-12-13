@@ -1,208 +1,274 @@
 <%- include('layout-top') %>
+<%
+  const _st = (typeof settings !== 'undefined' && settings) ? settings : {};
+  const _col = (typeof collaborators !== 'undefined' && collaborators) ? collaborators : [];
+  const ini = (n) => (n || '?').toString().trim().charAt(0).toUpperCase() || '?';
+  const excerpt = (t, n) => { const s = (t || '').trim(); return s.length > n ? s.slice(0, n).trimEnd() + '…' : s; };
+  const collabData = (c) => JSON.stringify({
+    action: '/admin/acknowledgement/collaborators/' + c._id + '/edit',
+    del: '/admin/acknowledgement/collaborators/' + c._id + '/delete',
+    image: c.photo || '',
+    fields: { name: c.name, role: c.role || '', bio: c.bio || '', photo: '' }
+  });
+%>
 
-<div class="admin-header">
-  <h1>Acknowledgement</h1>
-  <p>Manage the ICT Director (the lead) and the collaborators shown on the public Acknowledgement page.</p>
-</div>
-
-<!-- ICT DIRECTOR -->
-<div class="admin-card">
-  <div class="admin-card-header"><h3>ICT Director (Lead)</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/acknowledgement/director" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-
-        <!-- Photo -->
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Profile Picture</label>
-          <% if (settings.ictDirectorPhoto) { %>
-          <div style="margin-bottom:0.7rem;display:flex;align-items:center;gap:1rem;">
-            <img src="<%= settings.ictDirectorPhoto %>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
-            <span style="font-size:0.78rem;color:var(--text-muted);">Current photo — upload a new one below to replace it.</span>
-          </div>
-          <% } %>
-          <div class="drop-zone">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag the Director's photo</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — square image works best</div>
-            <input type="file" name="photoFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="ictDirectorPhoto" class="form-control" style="margin-top:0.5rem;" value="<%= settings.ictDirectorPhoto || '' %>" placeholder="Or paste image URL">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Director's Name *</label>
-          <input type="text" name="ictDirectorName" class="form-control" value="<%= settings.ictDirectorName || '' %>" placeholder="e.g. Samuel Okonkwo" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Year / Tenure</label>
-          <input type="text" name="ictDirectorYear" class="form-control" value="<%= settings.ictDirectorYear || '' %>" placeholder="e.g. 2026/2027">
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Bio</label>
-          <textarea name="ictDirectorBio" class="form-control" rows="3" placeholder="A short biography of the ICT Director..."><%= settings.ictDirectorBio || '' %></textarea>
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Section Intro (optional)</label>
-          <input type="text" name="ackIntro" class="form-control" value="<%= settings.ackIntro || '' %>" placeholder="Optional intro paragraph for the Acknowledgement page">
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">Save Director Details</button>
-    </form>
-  </div>
-</div>
-
-<!-- WEB DEVELOPER (FEATURED) -->
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Web Developer (Featured)</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/acknowledgement/webdev" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-
-        <!-- Photo -->
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Profile Picture</label>
-          <% if (settings.webDevPhoto) { %>
-          <div style="margin-bottom:0.7rem;display:flex;align-items:center;gap:1rem;">
-            <img src="<%= settings.webDevPhoto %>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
-            <span style="font-size:0.78rem;color:var(--text-muted);">Current photo — upload a new one below to replace it.</span>
-          </div>
-          <% } %>
-          <div class="drop-zone">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag the Web Developer's photo</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — square image works best</div>
-            <input type="file" name="photoFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="webDevPhoto" class="form-control" style="margin-top:0.5rem;" value="<%= settings.webDevPhoto || '' %>" placeholder="Or paste image URL">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Name *</label>
-          <input type="text" name="webDevName" class="form-control" value="<%= settings.webDevName || '' %>" placeholder="e.g. Samuel Okonkwo" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Role / Title</label>
-          <input type="text" name="webDevRole" class="form-control" value="<%= settings.webDevRole || 'Web Developer' %>" placeholder="e.g. Lead Web Developer">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Year / Tenure</label>
-          <input type="text" name="webDevYear" class="form-control" value="<%= settings.webDevYear || '' %>" placeholder="e.g. 2026/2027">
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Bio</label>
-          <textarea name="webDevBio" class="form-control" rows="3" placeholder="A short biography of the Web Developer..."><%= settings.webDevBio || '' %></textarea>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">Save Web Developer Details</button>
-    </form>
-  </div>
-</div>
-
-<!-- ADD COLLABORATOR -->
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Add New Collaborator</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/acknowledgement/collaborators" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Profile Picture</label>
-          <div class="drop-zone">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag a photo</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — square image works best</div>
-            <input type="file" name="photoFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="photo" class="form-control" style="margin-top:0.5rem;" placeholder="Or paste image URL">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Name *</label>
-          <input type="text" name="name" class="form-control" placeholder="e.g. Jane Doe" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Role</label>
-          <input type="text" name="role" class="form-control" placeholder="e.g. Web Developer">
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Bio</label>
-          <textarea name="bio" class="form-control" rows="2" placeholder="A short bio..."></textarea>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">+ Add Collaborator</button>
-    </form>
-  </div>
-</div>
-
-<!-- EXISTING COLLABORATORS -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>All Collaborators (<%= collaborators.length %>)</h3>
-  </div>
-  <div class="admin-card-body" style="padding:0;">
-    <% collaborators.forEach((c, i) => { %>
-    <div style="border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
-      <!-- Main row -->
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;">
-        <% if (c.photo) { %>
-          <img src="<%= c.photo %>" alt="<%= c.name %>" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex-shrink:0;">
-        <% } else { %>
-          <div style="width:48px;height:48px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--link);flex-shrink:0;"><%= c.name.charAt(0) %></div>
-        <% } %>
-        <div style="flex:1;min-width:160px;">
-          <div style="font-weight:700;font-size:0.9rem;color:var(--heading);"><%= c.name %></div>
-          <% if (c.role) { %><div style="font-size:0.74rem;color:var(--gold-text);font-weight:600;"><%= c.role %></div><% } %>
-          <% if (c.bio) { %><div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.2rem;"><%= c.bio %></div><% } %>
-        </div>
-        <button class="btn btn-sm btn-outline-gold" onclick="toggleEdit('<%= c._id %>')">Edit</button>
-        <form action="/admin/acknowledgement/collaborators/<%= c._id %>/delete" method="POST" style="display:inline;">
-          <button type="submit" class="btn btn-sm btn-danger" data-confirm="Remove <%= c.name %> from collaborators?">Remove</button>
-        </form>
-      </div>
-
-      <!-- Inline edit form -->
-      <div id="edit-<%= c._id %>" style="display:none;padding:1rem 1.2rem;background:var(--gold-subtle);border-top:1px solid var(--border-gold);">
-        <form action="/admin/acknowledgement/collaborators/<%= c._id %>/edit" method="POST" enctype="multipart/form-data">
-          <div class="admin-form-grid" style="margin-bottom:0.8rem;">
-            <div class="form-group" style="margin-bottom:0.6rem;">
-              <label class="form-label">Name</label>
-              <input type="text" name="name" class="form-control" value="<%= c.name %>" required>
-            </div>
-            <div class="form-group" style="margin-bottom:0.6rem;">
-              <label class="form-label">Role</label>
-              <input type="text" name="role" class="form-control" value="<%= c.role %>">
-            </div>
-            <div class="form-group" style="margin-bottom:0.6rem;grid-column:1/-1;">
-              <label class="form-label">Bio</label>
-              <textarea name="bio" class="form-control" rows="2"><%= c.bio %></textarea>
-            </div>
-            <div class="form-group" style="margin-bottom:0.6rem;grid-column:1/-1;">
-              <label class="form-label">Replace Photo</label>
-              <input type="file" name="photoFile" accept="image/*" class="form-control">
-              <input type="url" name="photo" class="form-control" style="margin-top:0.4rem;" value="<%= c.photo || '' %>" placeholder="Or paste image URL">
-            </div>
-          </div>
-          <div style="display:flex;gap:0.5rem;">
-            <button type="submit" class="btn btn-gold btn-sm">Save Changes</button>
-            <button type="button" class="btn btn-sm btn-outline-gold" onclick="toggleEdit('<%= c._id %>')">Cancel</button>
-          </div>
-        </form>
+<div style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="/admin/library">Library</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Acknowledgement</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span>
+      <div>
+        <h1>Acknowledgement <span class="count"><%= _col.length %></span></h1>
+        <p>People credited on the Acknowledgement page.</p>
       </div>
     </div>
-    <% }) %>
-    <% if (!collaborators.length) { %>
-    <div style="padding:2rem;text-align:center;color:var(--text-muted);">No collaborators yet. Add one above.</div>
-    <% } %>
+    <div class="ph-acts">
+      <button class="btn btn-primary" type="button" data-open="collabDrawer" data-primary-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add collaborator</button>
+    </div>
   </div>
 </div>
 
-<script>
-function toggleEdit(id) {
-  const el = document.getElementById('edit-' + id);
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
-}
-</script>
+<!-- ── Lead and featured developer ── -->
+<div class="cols" style="margin-top:0">
+  <section class="box" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+    <div class="box-h"><h3>ICT Director</h3><span class="chip">Lead</span></div>
+    <div class="rows">
+      <div>
+        <% if (_st.ictDirectorPhoto) { %>
+        <img src="<%= _st.ictDirectorPhoto %>" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex-shrink:0">
+        <% } else { %>
+        <span class="a-av" style="width:56px;height:56px;font-size:20px"><%= ini(_st.ictDirectorName) %></span>
+        <% } %>
+        <span class="tx">
+          <b><%= _st.ictDirectorName || 'Not added yet' %></b>
+          <span><%= [_st.ictDirectorYear, excerpt(_st.ictDirectorBio, 90)].filter(Boolean).join(' · ') || 'Add the name, year and a short bio' %></span>
+        </span>
+        <button class="btn btn-secondary btn-sm" type="button" data-open="directorDrawer">Edit</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="box" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+    <div class="box-h"><h3>Web Developer</h3><span class="chip gold">Featured</span></div>
+    <div class="rows">
+      <div>
+        <% if (_st.webDevPhoto) { %>
+        <img src="<%= _st.webDevPhoto %>" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex-shrink:0">
+        <% } else { %>
+        <span class="a-av" style="width:56px;height:56px;font-size:20px"><%= ini(_st.webDevName) %></span>
+        <% } %>
+        <span class="tx">
+          <b><%= _st.webDevName || 'Not added yet' %></b>
+          <span><%= [_st.webDevRole || 'Web Developer', _st.webDevYear, excerpt(_st.webDevBio, 90)].filter(Boolean).join(' · ') %></span>
+        </span>
+        <button class="btn btn-secondary btn-sm" type="button" data-open="webdevDrawer">Edit</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── Collaborators ── -->
+<div class="sec-h">
+  <h2>Collaborators</h2>
+</div>
+<div data-list-scope>
+  <% if (_col.length) { %>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Search collaborators" aria-label="Search collaborators"></label>
+  </div>
+  <div class="items" data-items>
+    <% _col.forEach(c => { %>
+    <article class="card" data-item data-key="acknowledgement" data-title="<%= c.name %>"
+             data-search="<%= c.name %> <%= c.role %>" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+      <div class="card-img portrait">
+        <% if (c.photo) { %><img src="<%= c.photo %>" alt="" loading="lazy"><% } else { %><span class="a-av" style="width:84px;height:84px;font-size:32px"><%= ini(c.name) %></span><% } %>
+      </div>
+      <div class="card-body">
+        <div class="menu card-menu">
+          <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for <%= c.name %>"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+          <div class="menu-pop" role="menu">
+            <button type="button" role="menuitem" data-open="collabDrawer" data-edit="<%= collabData(c) %>"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+            <hr>
+            <form action="/admin/acknowledgement/collaborators/<%= c._id %>/delete" method="POST">
+              <button type="submit" class="danger" role="menuitem" data-confirm="Remove “<%= c.name %>”?" data-confirm-text="They will be removed from the Acknowledgement page straight away."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button>
+            </form>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="card-title"><%= c.name %></div>
+          <div class="card-sub"><%= c.role || 'No role added' %></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-meta"><%= c.bio ? excerpt(c.bio, 60) : '' %></span>
+          <button class="btn btn-ghost btn-sm" type="button" data-open="collabDrawer" data-edit="<%= collabData(c) %>" aria-label="Edit <%= c.name %>"><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+        </div>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+  <div class="no-match">No collaborators match. Clear the search.</div>
+  <% } else { %>
+  <div class="empty" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+    <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></div>
+    <h3>No collaborators yet</h3>
+    <p>Add the people you want to thank on the Acknowledgement page.</p>
+    <button class="btn btn-primary" type="button" data-open="collabDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add collaborator</button>
+  </div>
+  <% } %>
+</div>
+
+<!-- ── Director drawer (prefilled on the server, not via data-edit) ── -->
+<dialog class="drawer" id="directorDrawer" aria-labelledby="directorDrawerTitle" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+  <form class="dw-form" action="/admin/acknowledgement/director" method="POST" enctype="multipart/form-data">
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
+      <div>
+        <h2 id="directorDrawerTitle">Edit ICT Director</h2>
+        <p>The lead is shown first on the Acknowledgement page.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label>Picture <span class="opt">(optional)</span></label>
+        <% if (_st.ictDirectorPhoto) { %>
+        <div class="dz-current"><img src="<%= _st.ictDirectorPhoto %>" alt=""><span>Current picture. Upload a new one to replace it.</span></div>
+        <% } else { %>
+        <div class="dz-current" hidden></div>
+        <% } %>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop a picture or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP. A square picture works best.</div>
+          <input type="file" name="photoFile" accept="image/*" aria-label="Choose a picture">
+          <div class="preview-grid"></div>
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="ictDirectorPhoto" value="<%= _st.ictDirectorPhoto || '' %>" placeholder="https://…" aria-label="Picture link" style="margin-top:8px">
+      </div>
+      <div class="field">
+        <label for="dir-name">Name</label>
+        <input class="input" id="dir-name" type="text" name="ictDirectorName" value="<%= _st.ictDirectorName || '' %>" placeholder="e.g. Samuel Okonkwo" required>
+      </div>
+      <div class="field">
+        <label for="dir-year">Year <span class="opt">(optional)</span></label>
+        <input class="input" id="dir-year" type="text" name="ictDirectorYear" value="<%= _st.ictDirectorYear || '' %>" placeholder="e.g. 2026/2027">
+      </div>
+      <div class="field">
+        <label for="dir-bio">Short bio <span class="opt">(optional)</span></label>
+        <textarea class="input" id="dir-bio" name="ictDirectorBio" rows="4" placeholder="A few lines about the ICT Director"><%= _st.ictDirectorBio || '' %></textarea>
+      </div>
+      <div class="field">
+        <label for="dir-intro">Intro paragraph <span class="opt">(optional)</span></label>
+        <input class="input" id="dir-intro" type="text" name="ackIntro" value="<%= _st.ackIntro || '' %>" placeholder="Shown above the list on the Acknowledgement page">
+      </div>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── Web developer drawer (prefilled on the server) ── -->
+<dialog class="drawer" id="webdevDrawer" aria-labelledby="webdevDrawerTitle" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+  <form class="dw-form" action="/admin/acknowledgement/webdev" method="POST" enctype="multipart/form-data">
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>
+      <div>
+        <h2 id="webdevDrawerTitle">Edit Web Developer</h2>
+        <p>Featured between the lead and the collaborators.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label>Picture <span class="opt">(optional)</span></label>
+        <% if (_st.webDevPhoto) { %>
+        <div class="dz-current"><img src="<%= _st.webDevPhoto %>" alt=""><span>Current picture. Upload a new one to replace it.</span></div>
+        <% } else { %>
+        <div class="dz-current" hidden></div>
+        <% } %>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop a picture or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP. A square picture works best.</div>
+          <input type="file" name="photoFile" accept="image/*" aria-label="Choose a picture">
+          <div class="preview-grid"></div>
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="webDevPhoto" value="<%= _st.webDevPhoto || '' %>" placeholder="https://…" aria-label="Picture link" style="margin-top:8px">
+      </div>
+      <div class="field">
+        <label for="wd-name">Name</label>
+        <input class="input" id="wd-name" type="text" name="webDevName" value="<%= _st.webDevName || '' %>" placeholder="e.g. Samuel Okonkwo" required>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="wd-role">Role <span class="opt">(optional)</span></label>
+          <input class="input" id="wd-role" type="text" name="webDevRole" value="<%= _st.webDevRole || 'Web Developer' %>" placeholder="e.g. Lead Web Developer">
+        </div>
+        <div class="field">
+          <label for="wd-year">Year <span class="opt">(optional)</span></label>
+          <input class="input" id="wd-year" type="text" name="webDevYear" value="<%= _st.webDevYear || '' %>" placeholder="e.g. 2026/2027">
+        </div>
+      </div>
+      <div class="field">
+        <label for="wd-bio">Short bio <span class="opt">(optional)</span></label>
+        <textarea class="input" id="wd-bio" name="webDevBio" rows="4" placeholder="A few lines about the Web Developer"><%= _st.webDevBio || '' %></textarea>
+      </div>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── Add / edit collaborator drawer ── -->
+<dialog class="drawer" id="collabDrawer" aria-labelledby="collabDrawerTitle" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+  <form class="dw-form" action="/admin/acknowledgement/collaborators" method="POST" enctype="multipart/form-data" data-edit-form>
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></span>
+      <div>
+        <h2 id="collabDrawerTitle" data-mode-title data-edit="Edit collaborator">Add a collaborator</h2>
+        <p>They show on the Acknowledgement page as soon as you save.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label>Picture <span class="opt">(optional)</span></label>
+        <div class="dz-current" hidden></div>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop a picture or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP. A square picture works best.</div>
+          <input type="file" name="photoFile" accept="image/*" aria-label="Choose a picture">
+          <div class="preview-grid"></div>
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="photo" placeholder="https://…" aria-label="Picture link" style="margin-top:8px">
+      </div>
+      <div class="field">
+        <label for="col-name">Name</label>
+        <input class="input" id="col-name" type="text" name="name" placeholder="e.g. Jane Doe" required>
+      </div>
+      <div class="field">
+        <label for="col-role">Role <span class="opt">(optional)</span></label>
+        <input class="input" id="col-role" type="text" name="role" placeholder="e.g. Content Lead">
+      </div>
+      <div class="field">
+        <label for="col-bio">Short bio <span class="opt">(optional)</span></label>
+        <textarea class="input" id="col-bio" name="bio" rows="3" placeholder="A line or two about them"></textarea>
+      </div>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-danger-soft" type="submit" formnovalidate data-edit-only hidden data-confirm="Remove this collaborator?" data-confirm-text="They will be removed from the Acknowledgement page straight away." aria-label="Remove"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-mode-submit data-edit="Save changes">Add collaborator</button>
+    </div>
+  </form>
+</dialog>
 
 <%- include('layout-bottom') %>

@@ -1,98 +1,117 @@
 <%- include('layout-top') %>
+<%
+  const _s = (typeof stats !== 'undefined' && stats) ? stats : {};
+  const _folders = (typeof folders !== 'undefined' && folders) ? folders : [];
+  const _att = (typeof attention !== 'undefined' && attention) ? attention : [];
+  const _recent = (typeof recent !== 'undefined' && recent) ? recent : [];
+  const _users = (typeof recentUsers !== 'undefined' && recentUsers) ? recentUsers : [];
+  const fmtDate = (d) => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  const ago = (d) => {
+    const x = new Date(d); if (isNaN(x)) return '';
+    const days = Math.floor((Date.now() - x.getTime()) / 864e5);
+    if (days <= 0) return 'Today'; if (days === 1) return 'Yesterday'; if (days < 7) return days + ' days ago';
+    if (days < 30) return Math.floor(days / 7) + (days < 14 ? ' week ago' : ' weeks ago');
+    return fmtDate(x);
+  };
+  const daysTo = (d) => { const x = new Date(d); if (isNaN(x)) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((x - t) / 864e5); };
+%>
 
-<div class="admin-header">
-  <h1>Welcome back, <%= user.name.split(' ')[0] %></h1>
-  <p><%= new Date().toLocaleDateString('en-NG', {weekday:'long',day:'numeric',month:'long',year:'numeric'}) %></p>
+<!-- ── Stats ── -->
+<div class="stats three">
+  <a class="stat hero" href="/admin/events">
+    <span class="lab-row"><span class="lab">Upcoming events</span><span class="nbadge" aria-label="<%= _s.upcoming || 0 %> upcoming"><%= _s.upcoming || 0 %></span></span>
+    <span class="go" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+    <% const _next = (typeof upcomingList !== 'undefined' && upcomingList && upcomingList.length) ? upcomingList : (_s.nextEvent ? [_s.nextEvent] : []); %>
+    <% if (_next.length) { %>
+    <span class="ev-list">
+      <% _next.slice(0, 3).forEach(ev => { const n = daysTo(ev.date); %>
+      <span class="ev-row">
+        <span class="ev-d"><%= fmtDate(ev.date).replace(/,? \d{4}$/, '') %></span>
+        <span class="ev-t"><%= ev.title %></span>
+        <span class="ev-w"><%= n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : (n > 1 ? 'in ' + n + ' days' : '') %></span>
+      </span>
+      <% }) %>
+    </span>
+    <% } else { %>
+    <span class="sub"><span>Nothing scheduled yet</span></span>
+    <% } %>
+  </a>
+  <div class="stat attn" id="attention">
+    <span class="lab-row"><span class="lab">Needs attention</span><% if (_att.length) { %><span class="nbadge warn" aria-label="<%= _att.length %> items"><%= _att.length %></span><% } %></span>
+    <% if (_att.length) { %>
+    <div class="att-rows">
+      <% _att.forEach(a => { %>
+      <div class="att-r">
+        <span class="tx"><b><%= a.title %></b><span><%= a.sub %></span></span>
+        <% if (a.action) { %>
+        <form action="<%= a.action %>" method="POST"><button class="btn btn-secondary btn-sm" type="submit"><%= a.cta %></button></form>
+        <% } else { %>
+        <a class="btn btn-secondary btn-sm" href="<%= a.href %>"><%= a.cta %></a>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <span class="sub"><span>All clear. Nothing needs fixing.</span></span>
+    <% } %>
+  </div>
+  <div class="stat glance">
+    <span class="lab">At a glance</span>
+    <div class="gl-rows">
+      <% [['Users', _s.users, '/admin/users'], ['Executives', _s.executives, '/admin/executives'], ['News posts', _s.news, '/admin/news'], ['Bulletins', _s.bulletins, '/admin/bulletin'], ['Gallery photos', _s.gallery, '/admin/gallery']].forEach(g => { %>
+      <a href="<%= g[2] %>"><span><%= g[0] %></span><b><%= g[1] || 0 %></b></a>
+      <% }) %>
+    </div>
+  </div>
 </div>
 
-<!-- Stats -->
-<div class="grid-4" style="margin-bottom:1.5rem;">
-  <div class="stat-card">
-    <div class="stat-icon green">
-      <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+<div class="cols">
+  <!-- ── Recently added ── -->
+  <section class="box">
+    <div class="box-h">
+      <h3>Recently added</h3>
     </div>
-    <div>
-      <div class="stat-num"><%= stats.executives %></div>
-      <div class="stat-label">Executives</div>
+    <% if (_recent.length) { %>
+    <div class="rows recent">
+      <% _recent.forEach(r => { %>
+      <a href="<%= r.href %>" style="--tint:var(--t-<%= r.key %>);--ink2:var(--i-<%= r.key %>)">
+        <span class="tile"><% if (r.image) { %><img src="<%= r.image %>" alt="" loading="lazy"><% } else { %><svg class="ic" aria-hidden="true"><use href="#i-<%= ({events:'calendar',news:'news',bulletins:'book',executives:'crown',gallery:'image',schools:'school',acknowledgement:'heart'})[r.key] || 'file' %>"/></svg><% } %></span>
+        <span class="tx"><b><%= r.title %></b><span><%= r.label %></span></span>
+        <span class="muted" style="font-size:12px;flex-shrink:0"><%= ago(r.when) %></span>
+      </a>
+      <% }) %>
     </div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-icon gold">
-      <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+    <% } else { %>
+    <div class="empty">
+      <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+      <h3>Nothing uploaded yet</h3>
+      <p>Use “Add new” at the top to add the first item.</p>
     </div>
-    <div>
-      <div class="stat-num"><%= stats.events %></div>
-      <div class="stat-label">Events</div>
-    </div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-icon blue">
-      <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>
-    </div>
-    <div>
-      <div class="stat-num"><%= stats.bulletins %></div>
-      <div class="stat-label">Bulletins</div>
-    </div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-icon purple">
-      <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-    </div>
-    <div>
-      <div class="stat-num"><%= stats.users %></div>
-      <div class="stat-label">Registered Users</div>
-    </div>
-  </div>
-</div>
+    <% } %>
+  </section>
 
-<!-- Quick Actions -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>Quick actions</h3>
-  </div>
-  <div class="admin-card-body">
-    <div class="admin-quick">
-      <a href="/admin/events"><span class="admin-quick-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg></span>Add event</a>
-      <a href="/admin/news"><span class="admin-quick-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg></span>Post news</a>
-      <a href="/admin/bulletin"><span class="admin-quick-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg></span>Upload bulletin</a>
-      <a href="/admin/executives"><span class="admin-quick-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>Add executive</a>
-      <a href="/admin/gallery"><span class="admin-quick-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>Add photos</a>
-      <a href="/admin/institutions"><span class="admin-quick-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>Member schools</a>
-      <a href="/admin/settings#hero"><span class="admin-quick-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></span>Hero &amp; watermark</a>
-    </div>
-  </div>
-</div>
-
-<!-- Recent Users -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>Recent registrations</h3>
-    <a href="/admin/users" class="btn btn-sm btn-outline-gold">View all</a>
-  </div>
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th><th>Email</th><th>Role</th><th>Joined</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% recentUsers.forEach(u => { %>
-        <tr>
-          <td><strong><%= u.name %></strong></td>
-          <td><%= u.email %></td>
-          <td><span class="badge <%= u.role === 'admin' ? 'badge-gold' : 'badge-green' %>"><%= u.role %></span></td>
-          <td><%= new Date(u.createdAt).toLocaleDateString('en-NG') %></td>
-        </tr>
+  <div class="stack">
+    <!-- ── New users ── -->
+    <section class="box">
+      <div class="box-h">
+        <h3>New sign-ups</h3>
+        <a class="more" href="/admin/users">See all</a>
+      </div>
+      <% if (_users.length) { %>
+      <div class="rows">
+        <% _users.slice(0, 5).forEach(u => { %>
+        <div>
+          <span class="a-av" style="width:36px;height:36px;font-size:13px"><%= (u.name || '?').charAt(0).toUpperCase() %></span>
+          <span class="tx"><b><%= u.name %></b><span><%= u.institution || u.email %></span></span>
+          <% if (u.role === 'admin') { %><span class="chip ok">Admin</span><% } else { %><span class="muted" style="font-size:12px"><%= ago(u.createdAt) %></span><% } %>
+        </div>
         <% }) %>
-      </tbody>
-    </table>
+      </div>
+      <% } else { %>
+      <p class="muted">No one has signed up yet.</p>
+      <% } %>
+    </section>
   </div>
-</div>
-
-<!-- Admin Info -->
-<div class="info-box">
-  <p><strong>Security reminder:</strong> Change the default admin password via the Settings page. Never share admin credentials.</p>
 </div>
 
 <%- include('layout-bottom') %>

@@ -9,6 +9,7 @@ const bulletinSchema = new mongoose.Schema({
   pdfUrl:     { type: String, default: '#' },
   summary:    { type: String, default: '' },
   featured:   { type: Boolean, default: false },
+  folder:     { type: String, default: '' },   // Folder _id as string; '' = unfiled
 }, { timestamps: true });
 
 module.exports = mongoose.model('Bulletin', bulletinSchema);

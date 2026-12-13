@@ -1,132 +1,146 @@
-<!DOCTYPE html>
+<%
+  const _path = (typeof currentPath !== 'undefined' && currentPath) ? currentPath.split('?')[0] : '';
+  const _counts = (typeof navCounts !== 'undefined' && navCounts) ? navCounts : {};
+  const _isOn = (href) => href === '/admin' ? (_path === '/admin' || _path === '/admin/') : (_path === href || _path.startsWith(href + '/'));
+  const _folders = [
+    { key: 'events',          label: 'Events',          href: '/admin/events',          icon: 'calendar' },
+    { key: 'news',            label: 'News',            href: '/admin/news',            icon: 'news' },
+    { key: 'bulletins',       label: 'Bulletins',       href: '/admin/bulletin',        icon: 'book' },
+    { key: 'executives',      label: 'Executives',      href: '/admin/executives',      icon: 'crown' },
+    { key: 'gallery',         label: 'Gallery',         href: '/admin/gallery',         icon: 'image' },
+    { key: 'schools',         label: 'Member Schools',  href: '/admin/institutions',    icon: 'school' },
+    { key: 'acknowledgement', label: 'Acknowledgement', href: '/admin/acknowledgement', icon: 'heart' }
+  ];
+  const _adds = [
+    { key: 'events',          label: 'Event',      href: '/admin/events?add=1',          icon: 'calendar' },
+    { key: 'news',            label: 'News post',  href: '/admin/news?add=1',            icon: 'news' },
+    { key: 'bulletins',       label: 'Bulletin',   href: '/admin/bulletin?add=1',        icon: 'book' },
+    { key: 'gallery',         label: 'Photos',     href: '/admin/gallery?add=1',         icon: 'image' },
+    { key: 'executives',      label: 'Executive',  href: '/admin/executives?add=1',      icon: 'crown' },
+    { key: 'schools',         label: 'School',     href: '/admin/institutions?add=1',    icon: 'school' }
+  ];
+  const _first = (user && user.name) ? user.name.split(' ')[0] : 'Admin';
+  const _initial = (user && user.name) ? user.name.charAt(0).toUpperCase() : 'A';
+  const _searchIndex = _folders.map(f => ({ label: f.label, href: f.href, key: f.key, icon: f.icon }))
+    .concat([
+      { label: 'Overview', href: '/admin', icon: 'home', words: 'dashboard home' },
+      { label: 'Library (all folders)', href: '/admin/library', icon: 'library', words: 'folders uploads' },
+      { label: 'Users', href: '/admin/users', key: 'users', icon: 'users', words: 'members accounts admins' },
+      { label: 'Settings', href: '/admin/settings', icon: 'sliders', words: 'contacts socials links resources' },
+      { label: 'Hero image & watermark', href: '/admin/settings#hero', icon: 'image', words: 'homepage banner' },
+      { label: 'Change password', href: '/admin/change-password', icon: 'lock', words: 'account security' }
+    ]);
+%><!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="view-transition" content="same-origin">
   <title><%= title %></title>
   <%- include('../partials/theme-head') %>
-  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    // Sidebar state before first paint: saved choice, else a rail on mid-size screens.
+    (function () {
+      var s; try { s = localStorage.getItem('adminSide'); } catch (e) {}
+      var w = window.innerWidth;
+      document.documentElement.classList.add('js');
+      if (w >= 768 && (s === 'rail' || (!s && w < 1280))) document.documentElement.classList.add('side-collapsed');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/css/admin.css">
 </head>
-<body class="admin-body">
+<body class="a">
+<%- include('partials/icons') %>
+<a class="sr-only" href="#main">Skip to content</a>
 
-<!-- ── ADMIN TOP BAR ── -->
-<header class="admin-topbar">
-  <div class="admin-topbar-left">
-    <button class="admin-hamburger" id="adminHamburger" aria-label="Open navigation">
-      <span></span><span></span><span></span>
-    </button>
-    <a href="/admin" class="admin-topbar-logo">
-      <img src="/logo.jpg" alt="" class="admin-topbar-logo-img">
-      <div>
-        <div class="admin-topbar-logo-name">NiMSA SE</div>
-        <div class="admin-topbar-logo-sub">Admin Panel</div>
-      </div>
-    </a>
-  </div>
-  <div class="admin-topbar-right">
-    <a href="/" class="admin-topbar-link" target="_blank" rel="noopener">
-      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
-      <span>View site</span>
-    </a>
-    <%- include('../partials/theme-toggle', { floating: false }) %>
-    <div class="admin-topbar-user" title="<%= user.email %>">
-      <span class="admin-avatar"><%= user.name.charAt(0) %></span>
-      <span class="admin-topbar-user-name"><%= user.name.split(' ')[0] %></span>
+<div class="a-app">
+  <!-- ── SIDEBAR (desktop) / RAIL (collapsed) ── -->
+  <aside class="a-side" aria-label="Admin navigation">
+    <div class="a-brand">
+      <a href="/admin" aria-label="Overview"><img src="/logo.jpg" alt=""></a>
+      <div><div class="n">NiMSA SE</div><div class="s">Admin</div></div>
+      <button class="a-collapse" type="button" data-collapse aria-label="Collapse sidebar"><svg class="ic sm" aria-hidden="true"><use href="#i-panel"/></svg></button>
     </div>
-  </div>
-</header>
 
-<!-- ── SIDEBAR OVERLAY (mobile only) ── -->
-<div class="admin-sidebar-overlay" id="adminOverlay"></div>
+    <nav class="a-nav">
+      <a class="a-ni" href="/admin" data-tip="Overview" <%- _isOn('/admin') ? 'aria-current="page"' : '' %>><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="t">Overview</span></a>
+      <a class="a-ni" href="/admin/library" data-tip="Library" <%- _isOn('/admin/library') ? 'aria-current="page"' : '' %>><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg><span class="t">Library</span></a>
 
-<div class="admin-layout">
-  <!-- ── SIDEBAR ── -->
-  <aside class="admin-sidebar" id="adminSidebar">
-    <div class="admin-sidebar-header">
-      <div>
-        <div class="admin-sidebar-title">Admin Dashboard</div>
-        <div class="admin-sidebar-sub">ICT Directorate</div>
+      <div class="a-label">Folders</div>
+      <div class="a-sep" aria-hidden="true"></div>
+      <% _folders.forEach(f => { %>
+      <a class="a-ni" href="<%= f.href %>" data-tip="<%= f.label %>" style="--ni-ink:var(--i-<%= f.key %>)" <%- _isOn(f.href) ? 'aria-current="page"' : '' %>>
+        <svg class="ic" aria-hidden="true"><use href="#i-<%= f.icon %>"/></svg><span class="t"><%= f.label %></span>
+        <% if (typeof _counts[f.key] === 'number') { %><span class="cnt"><%= _counts[f.key] %></span><% } %>
+      </a>
+      <% }) %>
+
+      <div class="a-pinned" hidden>
+        <div class="a-label">Pinned</div>
+        <div id="pinned"></div>
       </div>
-      <button class="admin-sidebar-close" id="adminSidebarClose" aria-label="Close navigation">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <nav class="admin-nav">
-      <a href="/admin" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-        Overview
-      </a>
 
-      <div class="admin-nav-label">Content</div>
-      <a href="/admin/events" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
-        Events
+      <div class="a-label">People &amp; site</div>
+      <div class="a-sep" aria-hidden="true"></div>
+      <a class="a-ni" href="/admin/users" data-tip="Users" style="--ni-ink:var(--i-users)" <%- _isOn('/admin/users') ? 'aria-current="page"' : '' %>>
+        <svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="t">Users</span>
+        <% if (typeof _counts.users === 'number') { %><span class="cnt"><%= _counts.users %></span><% } %>
       </a>
-      <a href="/admin/news" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
-        News
-      </a>
-      <a href="/admin/bulletin" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg>
-        Bulletins
-      </a>
-      <a href="/admin/gallery" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-        Gallery
-      </a>
-
-      <div class="admin-nav-label">Organisation</div>
-      <a href="/admin/executives" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-        Executives
-      </a>
-      <a href="/admin/institutions" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
-        Member Schools
-      </a>
-      <a href="/admin/acknowledgement" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-        Acknowledgement
-      </a>
-      <a href="/admin/users" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-        Users
-      </a>
-
-      <div class="admin-nav-label">Site</div>
-      <a href="/admin/settings" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-        Settings
-      </a>
-      <a href="/admin/settings#hero" class="admin-nav-item">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-        Hero &amp; Watermark
-      </a>
+      <a class="a-ni" href="/admin/settings" data-tip="Settings" <%- _isOn('/admin/settings') ? 'aria-current="page"' : '' %>><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span class="t">Settings</span></a>
     </nav>
 
-    <div class="admin-sidebar-footer">
-      <a href="/admin/change-password" class="admin-nav-item">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-        Change Password
-      </a>
-      <a href="/auth/logout" class="admin-nav-item admin-nav-danger">
-        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-        Log out
-      </a>
+    <div class="a-side-foot">
+      <div class="menu up" style="display:contents">
+        <button class="a-av" type="button" data-menu-btn aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="<%= user ? user.email : '' %>"><%= _initial %></button>
+        <div class="menu-pop" role="menu" style="left:0;right:auto;bottom:calc(100% + 8px);top:auto">
+          <a href="/admin/change-password" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Change password</a>
+          <a href="/" target="_blank" rel="noopener" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>View website</a>
+          <hr>
+          <a href="/auth/logout" class="danger" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>Log out</a>
+        </div>
+      </div>
+      <div class="a-who"><b><%= user ? user.name : 'Admin' %></b><span>Administrator</span></div>
+      <a class="a-icon-btn" href="/auth/logout" aria-label="Log out" title="Log out"><svg class="ic sm" aria-hidden="true"><use href="#i-logout"/></svg></a>
     </div>
   </aside>
 
-  <!-- ── MAIN CONTENT ── -->
-  <main class="admin-main">
-    <% if (typeof success !== 'undefined' && success.length) { %>
-    <div class="alert alert-success" role="status">
-      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-      <%= success[0] %>
-    </div>
-    <% } %>
-    <% if (typeof error !== 'undefined' && error.length) { %>
-    <div class="alert alert-error" role="alert">
-      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-      <%= error[0] %>
-    </div>
-    <% } %>
+  <div class="a-main">
+    <!-- ── TOP BAR (desktop) ── -->
+    <header class="a-top">
+      <div class="a-search">
+        <svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="globalSearch" type="search" placeholder="Search folders and items" autocomplete="off" aria-label="Search">
+        <kbd aria-hidden="true">/</kbd>
+        <div class="a-search-results" id="globalResults" role="listbox"></div>
+      </div>
+      <div class="sp"></div>
+      <a class="btn btn-secondary btn-sm" href="/" target="_blank" rel="noopener"><svg class="ic sm" aria-hidden="true"><use href="#i-external"/></svg>View site</a>
+      <button class="a-icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark mode">
+        <svg class="ic theme-icon-light" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ic theme-icon-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="btn btn-primary" type="button" data-open="addAnything"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add new</button>
+    </header>
+
+    <!-- ── TOP BAR (mobile) ── -->
+    <header class="a-mtop">
+      <button class="a-burger" type="button" data-drawer-toggle aria-controls="aDrawer" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <img src="/logo.jpg" alt="">
+      <span class="n">NiMSA SE</span>
+      <span class="sp"></span>
+      <button class="a-icon-btn round" type="button" data-theme-toggle aria-label="Switch light or dark mode">
+        <svg class="ic sm theme-icon-light" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ic sm theme-icon-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="a-av" type="button" data-sheet-open="sheetMe" aria-label="Account"><%= _initial %></button>
+    </header>
+
+    <main class="a-content" id="main">
+      <div class="a-flash">
+        <% if (typeof success !== 'undefined' && success && success.length) { %><div class="alert alert-success" role="status"><%= success[0] %></div><% } %>
+        <% if (typeof error !== 'undefined' && error && error.length) { %><div class="alert alert-error" role="alert"><%= error[0] %></div><% } %>
+      </div>
+<script type="application/json" id="searchIndex"><%- JSON.stringify(_searchIndex).replace(/</g, '\\u003c') %></script>

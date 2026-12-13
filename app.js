@@ -12,7 +12,14 @@ const app = express();
 
 // ── MongoDB connection ──
 mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('✅ MongoDB connected'))
+  .then(() => {
+    console.log('✅ MongoDB connected');
+    // Events move from "upcoming" to "past" by date, without anyone clicking anything
+    const Event = require('./models/Event');
+    const sync = () => Event.syncStatus(true).catch(err => console.error('Event status sync failed:', err.message));
+    sync();
+    setInterval(sync, 60 * 60 * 1000).unref();
+  })
   .catch(err => {
     console.error('❌ MongoDB connection failed:', err.message);
     process.exit(1);

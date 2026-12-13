@@ -1,154 +1,168 @@
 <%- include('layout-top') %>
+<%
+  const _s = (typeof settings !== 'undefined' && settings) ? settings : {};
+%>
 
-<div class="admin-header">
-  <h1>Site Settings</h1>
-  <p>Update contact details, social links, hero background, and watermark.</p>
-</div>
-
-<!-- Hero Background & Watermark -->
-<div class="admin-card" id="hero">
-  <div class="admin-card-header"><h3>Homepage Hero & Watermark</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/settings" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-
-        <!-- Hero Background -->
-        <div class="form-group">
-          <label class="form-label">Hero Background Image</label>
-          <% if (settings.heroImage) { %>
-          <div style="margin-bottom:0.7rem;border-radius:8px;overflow:hidden;height:120px;position:relative;">
-            <img src="<%= settings.heroImage %>" style="width:100%;height:100%;object-fit:cover;">
-            <div style="position:absolute;inset:0;background:rgba(0,50,0,0.5);display:flex;align-items:center;justify-content:center;color:white;font-size:0.8rem;">Current hero background</div>
-          </div>
-          <% } %>
-          <div class="drop-zone">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag hero background image</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — recommended 1920×1080px</div>
-            <input type="file" name="heroImageFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="heroImage" class="form-control" style="margin-top:0.5rem;" value="<%= settings.heroImage || '' %>" placeholder="Or paste image URL">
-        </div>
-
-        <!-- Watermark -->
-        <div class="form-group">
-          <label class="form-label">Homepage Watermark Image</label>
-          <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.6rem;">This appears as a semi-transparent overlay on the hero — perfect for the Face of NiMSA SE portrait.</p>
-          <% if (settings.watermarkImage) { %>
-          <div style="margin-bottom:0.7rem;display:flex;justify-content:center;">
-            <img src="<%= settings.watermarkImage %>" style="height:100px;border-radius:8px;border:2px solid var(--gold);">
-          </div>
-          <% } %>
-          <div class="drop-zone">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag watermark image</div>
-            <div class="drop-zone-sub">PNG with transparent background works best</div>
-            <input type="file" name="watermarkImageFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="watermarkImage" class="form-control" style="margin-top:0.5rem;" value="<%= settings.watermarkImage || '' %>" placeholder="Or paste image URL">
-        </div>
-
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Watermark Caption Text</label>
-          <input type="text" name="watermarkText" class="form-control" value="<%= settings.watermarkText || '' %>" placeholder="e.g. Chiamaka Obi — Face of NiMSA South East 2025/26">
-        </div>
+<div>
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Settings</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span>
+      <div>
+        <h1>Settings</h1>
+        <p>Contact details, social links and site pictures.</p>
       </div>
-      <button type="submit" class="btn btn-gold">Save Hero & Watermark</button>
-    </form>
-  </div>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Contact & Social Settings</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/settings" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-        <div class="form-group">
-          <label class="form-label">Official Email</label>
-          <input type="email" name="email" class="form-control" value="<%= settings.email %>">
-        </div>
-        <div class="form-group">
-          <label class="form-label">WhatsApp Number (with country code, no +)</label>
-          <input type="text" name="whatsappNumber" class="form-control" value="<%= settings.whatsappNumber %>" placeholder="e.g. 2348012345678">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Facebook URL</label>
-          <input type="url" name="facebook" class="form-control" value="<%= settings.facebook %>">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Instagram URL</label>
-          <input type="url" name="instagram" class="form-control" value="<%= settings.instagram %>">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Twitter/X URL</label>
-          <input type="url" name="twitter" class="form-control" value="<%= settings.twitter %>">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Snapchat URL</label>
-          <input type="url" name="snapchat" class="form-control" value="<%= settings.snapchat %>">
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Site Name</label>
-          <input type="text" name="siteName" class="form-control" value="<%= settings.siteName %>">
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">Save Settings</button>
-    </form>
-  </div>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Resource Hub — Google Drive Links</h3>
-    <span style="font-size:0.78rem;color:var(--text-muted);">These links appear as "View All" buttons on the Resources page</span>
-  </div>
-  <div class="admin-card-body">
-    <form action="/admin/settings" method="POST">
-      <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1.5rem;">Paste your Google Drive folder links below. Make sure the folders are set to <strong>"Anyone with the link can view"</strong> in Google Drive sharing settings.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-        <div class="form-group">
-          <label class="form-label">Past Questions — Google Drive Link</label>
-          <input type="url" name="resPastQuestions" class="form-control" value="<%= settings.resPastQuestions || '' %>" placeholder="https://drive.google.com/drive/folders/...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Clinical Guides — Google Drive Link</label>
-          <input type="url" name="resClinicalGuides" class="form-control" value="<%= settings.resClinicalGuides || '' %>" placeholder="https://drive.google.com/drive/folders/...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">IFMSA Exchange — Google Drive Link</label>
-          <input type="url" name="resIFMSA" class="form-control" value="<%= settings.resIFMSA || '' %>" placeholder="https://drive.google.com/drive/folders/...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Scholarships — Google Drive Link</label>
-          <input type="url" name="resScholarships" class="form-control" value="<%= settings.resScholarships || '' %>" placeholder="https://drive.google.com/drive/folders/...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Research Hub — Google Drive Link</label>
-          <input type="url" name="resResearch" class="form-control" value="<%= settings.resResearch || '' %>" placeholder="https://drive.google.com/drive/folders/...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">NMA & MDCN Documents — Google Drive Link</label>
-          <input type="url" name="resNMAMDCN" class="form-control" value="<%= settings.resNMAMDCN || '' %>" placeholder="https://drive.google.com/drive/folders/...">
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">Save Resource Links</button>
-    </form>
-  </div>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Deployment Notes</h3></div>
-  <div class="admin-card-body">
-    <div class="info-box" style="margin:0;">
-      <p>This site uses a JSON flat-file database (<code>data/db.json</code>). For production deployment:
-        <br>• Host on <strong>Railway, Render, or Heroku</strong> (supports Node.js + persistent storage)
-        <br>• Or migrate to <strong>MongoDB / PostgreSQL</strong> for multi-user concurrent access
-        <br>• Update Formspree IDs in contact/join forms
-        <br>• Replace the default admin password immediately
-      </p>
     </div>
   </div>
 </div>
+
+<div class="tabs" data-tabs role="tablist" aria-label="Settings sections">
+  <button type="button" role="tab" data-tab="contacts">Contact details</button>
+  <button type="button" role="tab" data-tab="socials">Social links</button>
+  <button type="button" role="tab" data-tab="resources">Resource links</button>
+  <button type="button" role="tab" data-tab="hero">Homepage pictures</button>
+</div>
+
+<form action="/admin/settings" method="POST" enctype="multipart/form-data">
+
+  <!-- ── Contact details ── -->
+  <div data-tab-panel="contacts">
+    <section class="box">
+      <div class="box-h"><h3>Contact details</h3></div>
+      <div class="form">
+        <div class="row2">
+          <div class="field">
+            <label for="st-email">Official email</label>
+            <input class="input" id="st-email" type="email" name="email" value="<%= _s.email || '' %>">
+          </div>
+          <div class="field">
+            <label for="st-wa">WhatsApp number</label>
+            <input class="input" id="st-wa" type="text" name="whatsappNumber" value="<%= _s.whatsappNumber || '' %>" placeholder="e.g. 2348012345678">
+            <div class="hint">Country code first, no + sign.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="st-site">Site name</label>
+          <input class="input" id="st-site" type="text" name="siteName" value="<%= _s.siteName || '' %>">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Social links ── -->
+  <div data-tab-panel="socials" hidden>
+    <section class="box">
+      <div class="box-h"><h3>Social links</h3></div>
+      <div class="form">
+        <div class="row2">
+          <div class="field">
+            <label for="st-fb">Facebook link</label>
+            <input class="input" id="st-fb" type="url" name="facebook" value="<%= _s.facebook || '' %>" placeholder="https://…">
+          </div>
+          <div class="field">
+            <label for="st-ig">Instagram link</label>
+            <input class="input" id="st-ig" type="url" name="instagram" value="<%= _s.instagram || '' %>" placeholder="https://…">
+          </div>
+          <div class="field">
+            <label for="st-x">Twitter / X link</label>
+            <input class="input" id="st-x" type="url" name="twitter" value="<%= _s.twitter || '' %>" placeholder="https://…">
+          </div>
+          <div class="field">
+            <label for="st-sc">Snapchat link</label>
+            <input class="input" id="st-sc" type="url" name="snapchat" value="<%= _s.snapchat || '' %>" placeholder="https://…">
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Resource links ── -->
+  <div data-tab-panel="resources" hidden>
+    <section class="box">
+      <div class="box-h"><h3>Resource links</h3></div>
+      <div class="form">
+        <p class="hint" style="margin-top:0">Paste the Google Drive folder links here. They show as “View all” buttons on the Resources page. Set each folder to “Anyone with the link can view”.</p>
+        <div class="row2">
+          <div class="field">
+            <label for="rs-past">Past questions</label>
+            <input class="input" id="rs-past" type="url" name="resPastQuestions" value="<%= _s.resPastQuestions || '' %>" placeholder="https://drive.google.com/drive/folders/…">
+          </div>
+          <div class="field">
+            <label for="rs-clin">Clinical guides</label>
+            <input class="input" id="rs-clin" type="url" name="resClinicalGuides" value="<%= _s.resClinicalGuides || '' %>" placeholder="https://drive.google.com/drive/folders/…">
+          </div>
+          <div class="field">
+            <label for="rs-ifmsa">IFMSA exchange</label>
+            <input class="input" id="rs-ifmsa" type="url" name="resIFMSA" value="<%= _s.resIFMSA || '' %>" placeholder="https://drive.google.com/drive/folders/…">
+          </div>
+          <div class="field">
+            <label for="rs-schol">Scholarships</label>
+            <input class="input" id="rs-schol" type="url" name="resScholarships" value="<%= _s.resScholarships || '' %>" placeholder="https://drive.google.com/drive/folders/…">
+          </div>
+          <div class="field">
+            <label for="rs-res">Research hub</label>
+            <input class="input" id="rs-res" type="url" name="resResearch" value="<%= _s.resResearch || '' %>" placeholder="https://drive.google.com/drive/folders/…">
+          </div>
+          <div class="field">
+            <label for="rs-nma">NMA and MDCN documents</label>
+            <input class="input" id="rs-nma" type="url" name="resNMAMDCN" value="<%= _s.resNMAMDCN || '' %>" placeholder="https://drive.google.com/drive/folders/…">
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Homepage pictures ── -->
+  <div data-tab-panel="hero" hidden>
+    <section class="box" id="hero">
+      <div class="box-h"><h3>Homepage pictures</h3></div>
+      <div class="form">
+        <div class="row2">
+          <div class="field">
+            <label>Background picture</label>
+            <% if (_s.heroImage) { %>
+            <div class="dz-current"><img src="<%= _s.heroImage %>" alt=""><span>Current background. Upload a new one to replace it.</span></div>
+            <% } %>
+            <div class="dropzone">
+              <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+              <div class="dz-text"><b>Drop a picture or click to choose</b></div>
+              <div class="dz-sub">JPG, PNG or WebP. Best at 1920 × 1080 pixels.</div>
+              <input type="file" name="heroImageFile" accept="image/*" aria-label="Choose a background picture">
+              <div class="preview-grid"></div>
+            </div>
+            <div class="or-link">or paste a link</div>
+            <input class="input" type="url" name="heroImage" value="<%= _s.heroImage || '' %>" placeholder="https://…" aria-label="Background picture link">
+          </div>
+
+          <div class="field">
+            <label>Watermark picture <span class="opt">(optional)</span></label>
+            <div class="hint" style="margin-top:0">Shows faintly over the homepage picture. A PNG with a see-through background works best.</div>
+            <% if (_s.watermarkImage) { %>
+            <div class="dz-current"><img src="<%= _s.watermarkImage %>" alt=""><span>Current watermark. Upload a new one to replace it.</span></div>
+            <% } %>
+            <div class="dropzone">
+              <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+              <div class="dz-text"><b>Drop a picture or click to choose</b></div>
+              <div class="dz-sub">PNG with a see-through background works best.</div>
+              <input type="file" name="watermarkImageFile" accept="image/*" aria-label="Choose a watermark picture">
+              <div class="preview-grid"></div>
+            </div>
+            <div class="or-link">or paste a link</div>
+            <input class="input" type="url" name="watermarkImage" value="<%= _s.watermarkImage || '' %>" placeholder="https://…" aria-label="Watermark picture link">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="st-wmtext">Watermark caption <span class="opt">(optional)</span></label>
+          <input class="input" id="st-wmtext" type="text" name="watermarkText" value="<%= _s.watermarkText || '' %>" placeholder="e.g. Chiamaka Obi — Face of NiMSA South East 2025/26">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div style="position:sticky;bottom:16px;display:flex;justify-content:flex-end;margin-top:20px">
+    <button class="btn btn-primary" type="submit">Save settings</button>
+  </div>
+</form>
 
 <%- include('layout-bottom') %>

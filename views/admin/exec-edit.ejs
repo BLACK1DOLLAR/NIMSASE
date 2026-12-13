@@ -1,86 +1,114 @@
 <%- include('layout-top') %>
+<%
+  const _inst = (typeof institutions !== 'undefined' && institutions) ? institutions : [];
+  const CATS = [
+    { key: 'coordinator', label: 'Regional Coordinator' },
+    { key: 'rec', label: 'REC' },
+    { key: 'school-president', label: 'School Presidents' },
+    { key: 'standing-committee', label: 'Standing Committees' },
+    { key: 'past-coordinator', label: 'Past Regional Coordinators' }
+  ];
+  const matchSchool = (s) => {
+    const v = String(s || '').trim();
+    if (!v) return s;
+    if (v.toLowerCase() === 'other') return 'Other';
+    const lo = v.toLowerCase();
+    let hit = _inst.find(i => i.name && i.name.trim().toLowerCase() === lo);
+    if (hit) return hit.name;
+    hit = _inst.find(i => {
+      const n = (i.name || '').trim().toLowerCase();
+      return n && (n.startsWith(lo) || lo.startsWith(n));
+    });
+    if (hit) return hit.name;
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    hit = _inst.find(i => {
+      const a = (i.acronym || '').trim();
+      return a && (a.toLowerCase() === lo || new RegExp('\\b' + esc(a) + '\\b', 'i').test(v));
+    });
+    return hit ? hit.name : s;
+  };
+  const _school = matchSchool(exec.school);
+  const _schoolTrimmed = String(_school || '').trim();
+  const _extraSchool = !!_schoolTrimmed && _schoolTrimmed !== 'Other' && !_inst.some(inst => inst.name === _school);
+  const _back = exec.category === 'past-coordinator'
+    ? '/admin/executives?cat=past-coordinator'
+    : '/admin/executives?cat=' + encodeURIComponent(exec.category || '') + '&year=' + encodeURIComponent(exec.tenure || 'none');
+  const _name = exec.name === '[Vacant]' ? exec.position + ' (Vacant)' : exec.name;
+%>
 
-<div class="admin-header">
-  <h1>Edit Executive</h1>
-  <p>Update profile information for <%= exec.name %></p>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>Edit: <%= exec.name %></h3>
-    <a href="/admin/executives" class="btn btn-sm btn-outline-gold">← Back</a>
-  </div>
-  <div class="admin-card-body">
-    <form action="/admin/executives/<%= exec._id %>/edit" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-        <div class="form-group">
-          <label class="form-label">Full Name *</label>
-          <input type="text" name="name" class="form-control" value="<%= exec.name %>" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Position *</label>
-          <input type="text" name="position" class="form-control" value="<%= exec.position %>" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Category *</label>
-          <select name="category" class="form-control" required>
-            <option value="coordinator" <%= exec.category==='coordinator'?'selected':'' %>>Regional Coordinator (Current)</option>
-            <option value="rec" <%= exec.category==='rec'?'selected':'' %>>REC Member</option>
-            <option value="school-president" <%= exec.category==='school-president'?'selected':'' %>>MSA President</option>
-            <option value="standing-committee" <%= exec.category==='standing-committee'?'selected':'' %>>Standing Committee Rep</option>
-            <option value="past-coordinator" <%= exec.category==='past-coordinator'?'selected':'' %>>Past Regional Coordinator</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">School *</label>
-          <select name="school" class="form-control" required>
-            <option value="">— Select institution —</option>
-            <% (institutions||[]).forEach(inst => { %>
-              <option value="<%= inst.name %>" <%= exec.school===inst.name?'selected':'' %>><%= inst.acronym %> — <%= inst.name %></option>
-            <% }) %>
-            <option value="Other" <%= exec.school==='Other'?'selected':'' %>>Other</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">WhatsApp Number</label>
-          <input type="text" name="whatsapp" class="form-control" value="<%= exec.whatsapp %>">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Tenure / Year <span style="color:var(--text-muted);font-weight:400;">(for Past Coordinators)</span></label>
-          <input type="text" name="tenure" class="form-control" value="<%= exec.tenure || '' %>" placeholder="e.g. 2022/2023">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Email</label>
-          <input type="email" name="email" class="form-control" value="<%= exec.email %>">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Photo</label>
-          <% if (exec.photo) { %>
-          <div style="margin-bottom:0.6rem;">
-            <img src="<%= exec.photo %>" alt="Current photo" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
-            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.3rem;">Current photo — upload new to replace</div>
-          </div>
-          <% } %>
-          <div class="drop-zone" style="margin-bottom:0.5rem;">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag new photo here</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — max 5MB</div>
-            <input type="file" name="photoFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="photo" class="form-control" value="<%= exec.photo %>" placeholder="Or paste image URL">
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Bio</label>
-          <textarea name="bio" class="form-control" rows="3"><%= exec.bio %></textarea>
-        </div>
+<div style="--tint:var(--t-executives);--ink2:var(--i-executives)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="/admin/library">Library</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="<%= _back %>">Executives</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Edit</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg></span>
+      <div>
+        <h1><%= _name %></h1>
+        <p>Change how this person appears on the Leadership page.</p>
       </div>
-      <div style="display:flex;gap:1rem;">
-        <button type="submit" class="btn btn-gold">Save Changes</button>
-        <a href="/admin/executives" class="btn btn-outline-gold">Cancel</a>
-      </div>
-    </form>
+    </div>
+    <div class="ph-acts">
+      <a class="btn btn-secondary" href="<%= _back %>"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</a>
+    </div>
   </div>
 </div>
+
+<section class="box" style="--tint:var(--t-executives);--ink2:var(--i-executives)">
+  <div class="box-h"><h3>Details</h3></div>
+  <form class="form" action="/admin/executives/<%= exec._id %>/edit" method="POST" enctype="multipart/form-data">
+    <div class="row2">
+      <div class="field"><label for="ex-name">Full name</label><input class="input" id="ex-name" name="name" required value="<%= exec.name %>"></div>
+      <div class="field"><label for="ex-pos">Position</label><input class="input" id="ex-pos" name="position" required value="<%= exec.position %>"></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="ex-cat">Group</label>
+        <select class="input" id="ex-cat" name="category" required>
+          <% CATS.forEach(c => { %><option value="<%= c.key %>" <%= exec.category === c.key ? 'selected' : '' %>><%= c.label %></option><% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ex-school">School</label>
+        <select class="input" id="ex-school" name="school" required>
+          <option value="">Choose a school</option>
+          <% _inst.forEach(inst => { %><option value="<%= inst.name %>" <%= _school === inst.name ? 'selected' : '' %>><%= inst.acronym %> — <%= inst.name %></option><% }) %>
+          <% if (_extraSchool) { %><option value="<%= _school %>" selected><%= _school %></option><% } %>
+          <option value="Other" <%= _school === 'Other' ? 'selected' : '' %>>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="ex-tenure">Administration year</label>
+      <input class="input" id="ex-tenure" name="tenure" value="<%= exec.tenure || '' %>" placeholder="e.g. 2025/2026">
+      <div class="hint">This decides which year folder they are filed in.</div>
+    </div>
+    <div class="field">
+      <label>Photo <span class="opt">(optional)</span></label>
+      <% if (exec.photo) { %>
+      <div class="dz-current"><img src="<%= exec.photo %>" alt=""><span>Current photo. Upload a new one to replace it.</span></div>
+      <% } %>
+      <div class="dropzone">
+        <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+        <div class="dz-text"><b>Drop a new photo or click to choose</b></div>
+        <div class="dz-sub">JPG, PNG or WebP, up to 5 MB</div>
+        <input type="file" name="photoFile" accept="image/*" aria-label="Choose a new photo">
+        <div class="preview-grid"></div>
+      </div>
+      <div class="or-link">or paste a link</div>
+      <input class="input" type="url" name="photo" value="<%= exec.photo || '' %>" placeholder="https://…" style="margin-top:8px" aria-label="Photo link">
+    </div>
+    <div class="field">
+      <label for="ex-bio">Short bio <span class="opt">(optional)</span></label>
+      <textarea class="input" id="ex-bio" name="bio" rows="4" placeholder="Two or three sentences about them."><%= exec.bio || '' %></textarea>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="ex-wa">WhatsApp number <span class="opt">(optional)</span></label><input class="input" id="ex-wa" name="whatsapp" value="<%= exec.whatsapp || '' %>" placeholder="e.g. 2348012345678"></div>
+      <div class="field"><label for="ex-mail">Email <span class="opt">(optional)</span></label><input class="input" id="ex-mail" type="email" name="email" value="<%= exec.email || '' %>" placeholder="name@example.com"></div>
+    </div>
+    <div class="ph-acts">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <a class="btn btn-secondary" href="/admin/executives">Cancel</a>
+    </div>
+  </form>
+</section>
 
 <%- include('layout-bottom') %>

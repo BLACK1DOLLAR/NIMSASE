@@ -9,12 +9,12 @@ export default function Resources() {
   const settings = data?.settings || {};
 
   const resources = [
-    { icon: '📄', title: 'Past Questions', desc: 'Curated past exam questions from all member schools — organised by year, course, and level.', count: '200+ files', link: settings.resPastQuestions || '#', color: 'var(--green-light)', iconColor: '#006400' },
-    { icon: '🩺', title: 'Clinical Guides', desc: 'Step-by-step clinical examination guides, OSCE prep materials, and bedside manuals for clinical-year students.', count: '45+ guides', link: settings.resClinicalGuides || '#', color: '#e3f2fd', iconColor: '#1565c0' },
-    { icon: '✈️', title: 'IFMSA Exchange', desc: 'Everything you need to apply for international medical exchanges — documents, deadlines, past participants\' experiences.', count: '12 resources', link: settings.resIFMSA || '#', color: '#fff3e0', iconColor: '#e65100' },
-    { icon: '🎓', title: 'Scholarships', desc: 'Locally and internationally available scholarships for medical students.', count: '30+ listings', link: settings.resScholarships || '#', color: '#f3e5f5', iconColor: '#6a1b9a' },
-    { icon: '🔬', title: 'Research Hub', desc: 'Research templates, published works by NiMSA SE members, and guides on how to get started with medical research.', count: '60+ resources', link: settings.resResearch || '#', color: '#fce4ec', iconColor: '#ad1457' },
-    { icon: '📋', title: 'NMA & MDCN Documents', desc: 'Official documents from the Nigerian Medical Association and the Medical and Dental Council of Nigeria.', count: '18 documents', link: settings.resNMAMDCN || '#', color: '#e0f2f1', iconColor: '#00695c' },
+    { icon: '📄', title: 'Past Questions', desc: 'Curated past exam questions from all member schools — organised by year, course, and level.', count: '200+ files', link: settings.resPastQuestions || '#', color: 'var(--green-light)', iconColor: '#0F3B27' },
+    { icon: '🩺', title: 'Clinical Guides', desc: 'Step-by-step clinical examination guides, OSCE prep materials, and bedside manuals for clinical-year students.', count: '45+ guides', link: settings.resClinicalGuides || '#', color: '#BFF2F0', iconColor: '#0E5552' },
+    { icon: '✈️', title: 'IFMSA Exchange', desc: 'Everything you need to apply for international medical exchanges — documents, deadlines, past participants\' experiences.', count: '12 resources', link: settings.resIFMSA || '#', color: '#FFE3D8', iconColor: '#B3401A' },
+    { icon: '🎓', title: 'Scholarships', desc: 'Locally and internationally available scholarships for medical students.', count: '30+ listings', link: settings.resScholarships || '#', color: '#CFF1D2', iconColor: '#0F3B27' },
+    { icon: '🔬', title: 'Research Hub', desc: 'Research templates, published works by NiMSA SE members, and guides on how to get started with medical research.', count: '60+ resources', link: settings.resResearch || '#', color: '#FFE3D8', iconColor: '#B3401A' },
+    { icon: '📋', title: 'NMA & MDCN Documents', desc: 'Official documents from the Nigerian Medical Association and the Medical and Dental Council of Nigeria.', count: '18 documents', link: settings.resNMAMDCN || '#', color: '#BFF2F0', iconColor: '#0E5552' },
   ];
 
   return (

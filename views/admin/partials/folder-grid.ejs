@@ -1,0 +1,35 @@
+<%
+  const _fl = (typeof folders !== 'undefined' && folders) ? folders : [];
+  const _row = typeof row !== 'undefined' && row;
+  const _ago = (typeof ago === 'function') ? ago : (d) => {
+    const x = new Date(d); if (isNaN(x)) return '';
+    const days = Math.floor((Date.now() - x.getTime()) / 864e5);
+    if (days <= 0) return 'Today'; if (days === 1) return 'Yesterday'; if (days < 30) return days + ' days ago';
+    return x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  };
+%>
+<div class="folders<%= _row ? ' row' : '' %>">
+  <% _fl.forEach(f => { %>
+  <div class="folder" style="--tint:var(--ft-<%= f.key %>);--ink2:var(--fi-<%= f.key %>)" data-item data-search="<%= f.label %> <%= f.blurb || '' %>" data-title="<%= f.label %>" data-key="<%= f.key %>">
+    <a class="f-link" href="<%= f.href %>" aria-label="Open <%= f.label %> (<%= f.count %> items)"></a>
+    <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-<%= f.icon %>"/></svg></span>
+    <div class="menu f-menu">
+      <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="<%= f.label %> options"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+      <div class="menu-pop" role="menu">
+        <a href="<%= f.href %>" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Open</a>
+        <% if (f.key !== 'acknowledgement' && !f.noAdd) { %><a href="<%= f.href %>?add=1" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add new</a><% } %>
+        <button type="button" role="menuitem" data-pin="<%= f.key %>" data-label="<%= f.label %>" data-href="<%= f.href %>"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="t">Pin to sidebar</span></button>
+      </div>
+    </div>
+    <div class="f-name"><%= f.label %></div>
+    <div class="f-blurb"><%= f.blurb %></div>
+    <div class="f-meta">
+      <% if (f.thumbs && f.thumbs.length) { %>
+      <span class="thumbs"><% f.thumbs.forEach(t => { %><img src="<%= t %>" alt="" loading="lazy"><% }) %></span>
+      <% } %>
+      <span class="u"><%= f.updatedAt ? 'Updated ' + _ago(f.updatedAt).toLowerCase() : 'Empty' %></span>
+      <span class="c num"><%= f.count %></span>
+    </div>
+  </div>
+  <% }) %>
+</div>

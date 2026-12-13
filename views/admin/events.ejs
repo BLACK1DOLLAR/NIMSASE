@@ -1,93 +1,166 @@
 <%- include('layout-top') %>
+<%
+  const _ev = (typeof events !== 'undefined' && events) ? events : [];
+  const TYPES = ['Webinar', 'Convention', 'Workshop', 'Campaign', 'Seminar', 'Summit'];
+  const fmt = (d) => { const x = new Date(d); return isNaN(x) ? (d || '') : x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); };
+  const upcoming = _ev.filter(e => e.status === 'upcoming').sort((a, b) => new Date(a.date) - new Date(b.date));
+  const past = _ev.filter(e => e.status !== 'upcoming').sort((a, b) => new Date(b.date) - new Date(a.date));
+  const editData = (e) => JSON.stringify({
+    action: '/admin/events/' + e._id + '/edit',
+    del: '/admin/events/' + e._id + '/delete',
+    image: e.image || '',
+    fields: { title: e.title, date: e.date, time: e.time, type: e.type, location: e.location, description: e.description, registrationLink: e.registrationLink || '', image: '' }
+  });
+%>
 
-<div class="admin-header">
-  <h1>Manage Events</h1>
-  <p>Create and manage webinars, conventions, campaigns, and other events.</p>
-</div>
-
-<!-- Add Event Form -->
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Add New Event</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/events" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Event Title *</label>
-          <input type="text" name="title" class="form-control" placeholder="e.g. Clinical Skills Webinar — Cardiology" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Date *</label>
-          <input type="date" name="date" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Time *</label>
-          <input type="time" name="time" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Event Type *</label>
-          <select name="type" class="form-control" required>
-            <option>Webinar</option>
-            <option>Convention</option>
-            <option>Workshop</option>
-            <option>Campaign</option>
-            <option>Seminar</option>
-            <option>Summit</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Location *</label>
-          <input type="text" name="location" class="form-control" placeholder="e.g. Online (Zoom) or University of Nigeria, Nsukka" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Event Image</label>
-          <div class="drop-zone" style="margin-bottom:0.5rem;">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag image here</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — max 5MB</div>
-            <input type="file" name="imageFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="image" class="form-control" placeholder="Or paste image URL (optional)">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Registration Link</label>
-          <input type="url" name="registrationLink" class="form-control" placeholder="https://...">
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Description *</label>
-          <textarea name="description" class="form-control" rows="4" placeholder="Full event description..." required></textarea>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">+ Add Event</button>
-    </form>
-  </div>
-</div>
-
-<!-- Events Table -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>All Events (<%= events.length %>)</h3>
-  </div>
-  <div class="admin-card-body" style="padding:0;">
-    <% events.sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach((ev,i) => { %>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
-      <div style="flex:1;min-width:160px;">
-        <div style="font-weight:700;font-size:0.88rem;color:var(--heading);margin-bottom:0.2rem;"><%= ev.title %></div>
-        <div style="font-size:0.75rem;color:var(--text-muted);"><%= new Date(ev.date).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) %> · <%= ev.location %></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;flex-wrap:wrap;">
-        <span class="badge badge-green"><%= ev.type %></span>
-        <span class="badge <%= ev.status==='upcoming'?'badge-gold':'badge-blue' %>"><%= ev.status %></span>
-        <form action="/admin/events/<%= ev._id %>/delete" method="POST" style="display:inline;">
-          <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this event?">Delete</button>
-        </form>
+<div style="--tint:var(--t-events);--ink2:var(--i-events)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="/admin/library">Library</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Events</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+      <div>
+        <h1>Events <span class="count"><%= typeof sectionTotal !== 'undefined' ? sectionTotal : _ev.length %></span></h1>
+        <p>Webinars, conventions and campaigns. Upcoming ones show on the Events page; they move to “Past” once the date has gone.</p>
       </div>
     </div>
-    <% }) %>
-    <% if (!events.length) { %>
-    <div style="padding:2rem;text-align:center;color:var(--text-muted);font-size:0.88rem;">No events yet. Add one above.</div>
-    <% } %>
+    <div class="ph-acts">
+      <button class="btn btn-primary" type="button" data-open="eventDrawer" data-primary-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add event</button>
+    </div>
   </div>
 </div>
+
+<%- include('partials/section-folders', { sfNoun: 'events' }) %>
+<div data-list-scope>
+  <% if (_ev.length) { %>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Search events" aria-label="Search events"></label>
+    <label class="fpill">Type
+      <select data-filter="type" aria-label="Filter by type"><option value="">All</option><% TYPES.forEach(t => { %><option><%= t %></option><% }) %></select>
+      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+    </label>
+    <label class="fpill">Status
+      <select data-filter="status" aria-label="Filter by status"><option value="">All</option><option value="upcoming">Upcoming</option><option value="past">Past</option></select>
+      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+    </label>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+    </div>
+  </div>
+  <% } %>
+
+  <% [['Upcoming', upcoming], ['Past', past]].forEach(([label, list]) => { if (!list.length) return; %>
+  <section class="group" data-group>
+    <div class="group-h"><h3><%= label %></h3><span class="count"><%= list.length %></span><span class="rule"></span></div>
+    <div class="items" data-items>
+      <% list.forEach(e => { %>
+      <article class="card" data-item data-type="<%= e.type %>" data-status="<%= e.status %>" data-key="events" data-title="<%= e.title %>"
+               data-search="<%= e.title %> <%= e.location %> <%= e.type %>" style="--tint:var(--t-events);--ink2:var(--i-events)">
+        <div class="card-img">
+          <% if (e.image) { %><img src="<%= e.image %>" alt="" loading="lazy"><% } else { %><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><% } %>
+        </div>
+        <div class="card-body">
+          <div class="menu card-menu">
+            <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for <%= e.title %>"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+            <div class="menu-pop" role="menu">
+              <button type="button" role="menuitem" data-open="eventDrawer" data-edit="<%= editData(e) %>"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+              <% if (e.registrationLink) { %><a href="<%= e.registrationLink %>" target="_blank" rel="noopener" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Open registration link</a><% } %>
+              <hr>
+              <form action="/admin/events/<%= e._id %>/delete" method="POST">
+                <button type="submit" class="danger" role="menuitem" data-confirm="Delete “<%= e.title %>”?" data-confirm-text="It will be removed from the website straight away."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+              </form>
+            </div>
+          </div>
+          <div class="card-main">
+            <div class="card-meta">
+              <span class="chip"><%= e.type %></span>
+              <span class="chip <%= e.status === 'upcoming' ? 'ok' : 'muted' %>"><%= e.status === 'upcoming' ? 'Upcoming' : 'Past' %></span>
+            </div>
+            <div class="card-title"><%= e.title %></div>
+            <div class="card-sub"><%= e.location %></div>
+          </div>
+          <div class="card-foot">
+            <span class="card-meta"><svg class="ic sm" aria-hidden="true"><use href="#i-clock"/></svg><span><%= fmt(e.date) %><% if (e.time) { %> · <%= e.time %><% } %></span></span>
+            <button class="btn btn-ghost btn-sm" type="button" data-open="eventDrawer" data-edit="<%= editData(e) %>" aria-label="Edit <%= e.title %>"><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+          </div>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+  </section>
+  <% }) %>
+  <div class="no-match">No events match. Clear the search or filters.</div>
+
+  <% if (!_ev.length) { %>
+  <div class="empty" style="--tint:var(--t-events);--ink2:var(--i-events)">
+    <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></div>
+    <h3>No events yet</h3>
+    <p>Add the first webinar, convention or campaign.</p>
+    <button class="btn btn-primary" type="button" data-open="eventDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add event</button>
+  </div>
+  <% } %>
+</div>
+
+<!-- ── Add / edit drawer ── -->
+<dialog class="drawer" id="eventDrawer" aria-labelledby="eventDrawerTitle" style="--tint:var(--t-events);--ink2:var(--i-events)">
+  <form class="dw-form" action="/admin/events" method="POST" enctype="multipart/form-data" data-edit-form>
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+      <div>
+        <h2 id="eventDrawerTitle" data-mode-title data-edit="Edit event">Add an event</h2>
+        <p>It shows on the Events page as soon as you save.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label for="ev-title">Title</label>
+        <input class="input" id="ev-title" name="title" required placeholder="e.g. Clinical Skills Webinar: Cardiology">
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <div class="choices">
+          <% TYPES.forEach((t, i) => { %>
+          <label class="choice"><input type="radio" name="type" value="<%= t %>" <%= i === 0 ? 'checked' : '' %> required><span><%= t %></span></label>
+          <% }) %>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="ev-date">Date</label><input class="input" id="ev-date" type="date" name="date" required></div>
+        <div class="field"><label for="ev-time">Time</label><input class="input" id="ev-time" type="time" name="time" required></div>
+      </div>
+      <div class="field">
+        <label for="ev-loc">Where</label>
+        <input class="input" id="ev-loc" name="location" required placeholder="Online (Zoom) or a venue">
+      </div>
+      <div class="field">
+        <label>Picture <span class="opt">(optional)</span></label>
+        <div class="dz-current" hidden></div>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop a picture or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP, up to 5 MB</div>
+          <input type="file" name="imageFile" accept="image/*" aria-label="Choose a picture">
+          <div class="preview-grid"></div>
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="image" placeholder="https://…" style="margin-top:8px" aria-label="Picture link">
+      </div>
+      <div class="field">
+        <label for="ev-desc">Description</label>
+        <textarea class="input" id="ev-desc" name="description" rows="5" required placeholder="What is it about, who should attend?"></textarea>
+      </div>
+      <div class="field">
+        <label for="ev-reg">Registration link <span class="opt">(optional)</span></label>
+        <input class="input" id="ev-reg" type="url" name="registrationLink" placeholder="https://forms.gle/…">
+      </div>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-danger-soft" type="submit" formnovalidate data-edit-only hidden data-confirm="Delete this event?" data-confirm-text="It will be removed from the website straight away." aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-mode-submit data-edit="Save changes">Add event</button>
+    </div>
+  </form>
+</dialog>
 
 <%- include('layout-bottom') %>

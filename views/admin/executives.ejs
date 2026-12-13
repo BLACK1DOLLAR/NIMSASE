@@ -1,299 +1,381 @@
 <%- include('layout-top') %>
+<%
+  const _ex = (typeof executives !== 'undefined' && executives) ? executives : [];
+  const _inst = (typeof institutions !== 'undefined' && institutions) ? institutions : [];
+  const CATS = [
+    { key: 'coordinator', label: 'Regional Coordinator', blurb: 'The coordinator and assistants' },
+    { key: 'rec', label: 'REC', blurb: 'Regional Executive Council' },
+    { key: 'school-president', label: 'School Presidents', blurb: 'One per member school' },
+    { key: 'standing-committee', label: 'Standing Committees', blurb: 'Committee chairs and members' },
+    { key: 'past-coordinator', label: 'Past Regional Coordinators', blurb: 'Everyone, newest first' }
+  ];
+  const matchSchool = (s) => {
+    const v = String(s || '').trim();
+    if (!v) return s;
+    if (v.toLowerCase() === 'other') return 'Other';
+    const lo = v.toLowerCase();
+    let hit = _inst.find(i => i.name && i.name.trim().toLowerCase() === lo);
+    if (hit) return hit.name;
+    hit = _inst.find(i => {
+      const n = (i.name || '').trim().toLowerCase();
+      return n && (n.startsWith(lo) || lo.startsWith(n));
+    });
+    if (hit) return hit.name;
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    hit = _inst.find(i => {
+      const a = (i.acronym || '').trim();
+      return a && (a.toLowerCase() === lo || new RegExp('\\b' + esc(a) + '\\b', 'i').test(v));
+    });
+    return hit ? hit.name : s;
+  };
+  const labelOf = (k) => (CATS.find(c => c.key === k) || { label: k }).label;
+  const digits = (s) => String(s || '').replace(/\D/g, '');
+  const nameOf = (e) => e.name === '[Vacant]' ? e.position + ' (Vacant)' : e.name;
+  const editData = (e) => JSON.stringify({
+    action: '/admin/executives/' + e._id + '/edit',
+    del: '/admin/executives/' + e._id + '/delete',
+    image: e.photo || '',
+    fields: { name: e.name, position: e.position, category: e.category, school: matchSchool(e.school), tenure: e.tenure || '', bio: e.bio || '', whatsapp: e.whatsapp || '', email: e.email || '', photo: '' }
+  });
+  const _cat  = (typeof currentCat !== 'undefined' && currentCat) ? currentCat : null;
+  const _year = (typeof currentYear !== 'undefined' && currentYear) ? currentYear : null;
+  const _years = (typeof years !== 'undefined' && Array.isArray(years)) ? years : [];
+  const _catLabel = _cat ? labelOf(_cat) : '';
+  const _isPast = _cat === 'past-coordinator';
+  const _showList = !!_cat && (_isPast || !!_year);
+  const _yearLabel = _year === 'none' ? 'No year set' : _year;
+  const _here = '/admin/executives' + (_cat ? '?cat=' + _cat + (_year ? '&year=' + encodeURIComponent(_year) : '') : '');
+  const byCat = (k) => _ex.filter(e => e.category === k)
+    .sort((a, b) => k === 'school-president' ? String(a.school || '').localeCompare(String(b.school || '')) : 0);
+%>
 
-<div class="admin-header">
-  <h1>Manage Executives</h1>
-  <p>Add, edit, or remove Regional Executive Council members and school presidents.</p>
+<div style="--tint:var(--t-executives);--ink2:var(--i-executives)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="/admin/library">Library</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Executives</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg></span>
+      <div>
+        <h1><%= _showList ? (_isPast ? _catLabel : _catLabel + " " + _yearLabel) : "Executives" %><% if (_showList) { %> <span class="count"><%= _ex.length %></span><% } %></h1>
+        <p><%= _showList ? 'Drag cards to change their order.' : (_cat ? 'Pick an administration year.' : 'Open a group to see its people by administration year.') %></p>
+      </div>
+    </div>
+    <div class="ph-acts">
+      <button class="btn btn-primary" type="button" data-open="execDrawer" data-primary-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add executive</button>
+    </div>
+  </div>
 </div>
 
-<!-- Add Form -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>Add New Executive</h3>
+<% if (!_cat) { %>
+<div class="sec-h"><h2>Groups</h2></div>
+<div class="folders sf-grid">
+  <% CATS.forEach(c => { %>
+  <div class="folder sub" style="--tint:var(--ft-executives);--ink2:var(--fi-executives)">
+    <a class="f-link" href="/admin/executives?cat=<%= c.key %>" aria-label="Open <%= c.label %>"></a>
+    <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-<%= c.key === 'past-coordinator' ? 'clock' : 'folder' %>"/></svg></span>
+    <div class="f-name"><%= c.label %></div>
+    <div class="f-blurb"><%= c.blurb %></div>
   </div>
-  <div class="admin-card-body">
-    <form action="/admin/executives" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-        <div class="form-group">
-          <label class="form-label">Full Name *</label>
-          <input type="text" name="name" class="form-control" placeholder="Dr. Jane Doe" required>
+  <% }) %>
+</div>
+<% } else { %>
+<div class="sf-bar" style="--tint:var(--ft-executives);--ink2:var(--fi-executives)">
+  <a class="sf-back" href="<%= _year && !_isPast ? '/admin/executives?cat=' + _cat : '/admin/executives' %>"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><%= _year && !_isPast ? _catLabel : 'All groups' %></a>
+  <span class="sf-cur"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><%= _year && !_isPast ? _yearLabel : _catLabel %></span>
+</div>
+<% if (!_isPast && !_year) { %>
+<div class="sec-h sf-h"><h2>Administrations</h2><button class="more" type="button" data-open="yearDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New year</button></div>
+<div class="folders sf-grid">
+  <% _years.forEach(y => { const q = y.name ? y.name : 'none'; %>
+  <div class="folder sub" style="--tint:var(--ft-executives);--ink2:var(--fi-executives)">
+    <a class="f-link" href="/admin/executives?cat=<%= _cat %>&year=<%= encodeURIComponent(q) %>" aria-label="Open <%= y.name || 'No year set' %>"></a>
+    <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>
+    <% if (y.folderId && !y.count) { %>
+    <div class="menu f-menu">
+      <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for <%= y.name %>"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+      <div class="menu-pop" role="menu">
+        <form action="/admin/folders/<%= y.folderId %>/delete" method="POST">
+          <input type="hidden" name="returnTo" value="<%= _here %>">
+          <button type="submit" role="menuitem" class="danger" data-confirm="Delete the empty year <%= y.name %>?"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete year</button>
+        </form>
+      </div>
+    </div>
+    <% } %>
+    <div class="f-name"><%= y.name || 'No year set' %></div>
+    <div class="f-meta"><span class="c"><%= y.count || 0 %></span><span>people</span></div>
+  </div>
+  <% }) %>
+  <button class="folder sub new" type="button" data-open="yearDrawer">
+    <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span>
+    <div class="f-name">New year</div>
+    <div class="f-blurb">e.g. 2026/2027</div>
+  </button>
+</div>
+<% } %>
+<% } %>
+
+<% if (_showList) { %>
+<div data-list-scope>
+  <% if (_ex.length) { %>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Search by name, position or school" aria-label="Search executives"></label>
+    <label class="fpill">Group
+      <select data-filter="category" aria-label="Filter by group"><option value="">All</option><% CATS.forEach(c => { %><option value="<%= c.key %>"><%= c.label %></option><% }) %></select>
+      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+    </label>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+    </div>
+  </div>
+  <% } %>
+
+  <% CATS.forEach(c => { const list = byCat(c.key); if (!list.length) return; %>
+  <section class="group" data-group>
+    <div class="group-h"><h3><%= c.label %></h3><span class="count"><%= list.length %></span><span class="rule"></span></div>
+    <div class="items" data-items>
+      <% list.forEach(e => { %>
+      <article class="card" data-item data-id="<%= e._id %>" data-key="executives" data-category="<%= e.category %>" data-title="<%= nameOf(e) %>"
+               data-search="<%= e.name %> <%= e.position %> <%= e.school %>" draggable="true" style="--tint:var(--t-executives);--ink2:var(--i-executives)">
+        <div class="card-img portrait">
+          <% if (e.photo) { %><img src="<%= e.photo %>" alt="" loading="lazy"><% } else { %><span style="font-size:44px;font-weight:600"><%= (e.name || '?').charAt(0).toUpperCase() %></span><% } %>
         </div>
-        <div class="form-group">
-          <label class="form-label">Position *</label>
-          <input type="text" name="position" class="form-control" placeholder="e.g. Regional Coordinator" required>
+        <div class="card-body">
+          <div class="menu card-menu">
+            <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for <%= nameOf(e) %>"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+            <div class="menu-pop" role="menu">
+              <button type="button" role="menuitem" data-open="execDrawer" data-edit="<%= editData(e) %>"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+              <a href="/admin/executives/<%= e._id %>/edit" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Open full edit page</a>
+              <hr>
+              <form action="/admin/executives/<%= e._id %>/delete" method="POST"><input type="hidden" name="returnTo" value="<%= _here %>">
+                <button type="submit" class="danger" role="menuitem" data-confirm="Delete “<%= nameOf(e) %>”?" data-confirm-text="They will be removed from the Leadership page straight away."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+              </form>
+            </div>
+          </div>
+          <div class="card-main">
+            <div class="card-meta">
+              <span class="chip"><%= labelOf(e.category) %></span>
+            </div>
+            <div class="card-title"><%= nameOf(e) %></div>
+            <div class="card-sub"><%= e.position %><% if (e.school) { %> · <%= e.school %><% } %></div>
+            <% if (e.tenure) { %><div class="card-meta"><span><%= e.tenure %></span></div><% } %>
+          </div>
+          <div class="card-foot">
+            <span class="muted" title="Drag to reorder" data-drag-handle><svg class="ic sm" aria-hidden="true"><use href="#i-grip"/></svg></span>
+            <% if (digits(e.whatsapp)) { %><a class="btn btn-ghost btn-sm" href="https://wa.me/<%= digits(e.whatsapp) %>" target="_blank" rel="noopener" aria-label="WhatsApp <%= nameOf(e) %>"><svg class="ic sm" aria-hidden="true"><use href="#i-whatsapp"/></svg></a><% } %>
+            <% if (e.email) { %><a class="btn btn-ghost btn-sm" href="mailto:<%= e.email %>" aria-label="Email <%= nameOf(e) %>"><svg class="ic sm" aria-hidden="true"><use href="#i-mail"/></svg></a><% } %>
+            <button class="btn btn-ghost btn-sm" type="button" data-open="execDrawer" data-edit="<%= editData(e) %>" aria-label="Edit <%= nameOf(e) %>"><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Category *</label>
-          <select name="category" class="form-control" required>
-            <option value="coordinator">Regional Coordinator (Current)</option>
-            <option value="rec">REC Member</option>
-            <option value="school-president">MSA President</option>
-            <option value="standing-committee">Standing Committee Rep</option>
-            <option value="past-coordinator">Past Regional Coordinator</option>
+      </article>
+      <% }) %>
+    </div>
+  </section>
+  <% }) %>
+  <div class="no-match">No executives match. Clear the search or filter.</div>
+
+  <% if (!_ex.length) { %>
+  <div class="empty" style="--tint:var(--t-executives);--ink2:var(--i-executives)">
+    <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg></div>
+    <h3>No executives yet</h3>
+    <p>Add the first person to appear on the Leadership page.</p>
+    <button class="btn btn-primary" type="button" data-open="execDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add executive</button>
+  </div>
+  <% } %>
+</div>
+<% } %>
+
+<!-- ── New administration year ── -->
+<dialog class="drawer" id="yearDrawer" aria-labelledby="yearDrawerTitle" style="--tint:var(--t-executives);--ink2:var(--i-executives)">
+  <form class="dw-form" action="/admin/folders" method="POST">
+    <input type="hidden" name="section" value="executives">
+    <input type="hidden" name="parent" value="<%= _cat || '' %>">
+    <input type="hidden" name="returnTo" value="<%= _here %>">
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>
+      <div><h2 id="yearDrawerTitle">New administration year</h2><p>A folder for the people who served in <%= _catLabel %> that year.</p></div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label for="yr-name">Year</label>
+        <input class="input" id="yr-name" name="name" required maxlength="20" pattern="\d{4}/\d{4}" placeholder="e.g. 2026/2027" title="Use the form 2026/2027">
+      </div>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Create year</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── Add / edit drawer ── -->
+<dialog class="drawer" id="execDrawer" aria-labelledby="execDrawerTitle" style="--tint:var(--t-executives);--ink2:var(--i-executives)">
+  <form class="dw-form" action="/admin/executives" method="POST" enctype="multipart/form-data" data-edit-form>
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg></span>
+      <div>
+        <h2 id="execDrawerTitle" data-mode-title data-edit="Edit executive">Add an executive</h2>
+        <p>They appear on the Leadership page as soon as you save.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="row2">
+        <div class="field"><label for="ex-name">Full name</label><input class="input" id="ex-name" name="name" required placeholder="e.g. Dr. Jane Doe"></div>
+        <div class="field"><label for="ex-pos">Position</label><input class="input" id="ex-pos" name="position" required placeholder="e.g. Regional Coordinator"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="ex-cat">Group</label>
+          <select class="input" id="ex-cat" name="category" required>
+            <% CATS.forEach(c => { %><option value="<%= c.key %>" <%= c.key === _cat ? 'selected' : '' %>><%= c.label %></option><% }) %>
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">School *</label>
-          <select name="school" class="form-control" required>
-            <option value="">— Select institution —</option>
-            <% (institutions||[]).forEach(inst => { %>
-              <option value="<%= inst.name %>"><%= inst.acronym %> — <%= inst.name %></option>
-            <% }) %>
+        <div class="field">
+          <label for="ex-school">School</label>
+          <select class="input" id="ex-school" name="school" required>
+            <option value="">Choose a school</option>
+            <% _inst.forEach(inst => { %><option value="<%= inst.name %>"><%= inst.acronym %> — <%= inst.name %></option><% }) %>
             <option value="Other">Other</option>
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">Tenure / Year <span style="color:var(--text-muted);font-weight:400;">(for Past Coordinators)</span></label>
-          <input type="text" name="tenure" class="form-control" placeholder="e.g. 2022/2023">
-        </div>
-        <div class="form-group">
-          <label class="form-label">WhatsApp Number</label>
-          <input type="text" name="whatsapp" class="form-control" placeholder="e.g. 2348012345678">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Email Address</label>
-          <input type="email" name="email" class="form-control" placeholder="executive@nimsase.org">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Photo</label>
-          <div class="drop-zone" style="margin-bottom:0.5rem;">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag photo here</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — max 5MB</div>
-            <input type="file" name="photoFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="photo" class="form-control" placeholder="Or paste image URL (optional)">
-        </div>
-        <div class="form-group" >
-          <label class="form-label">Short Bio</label>
-          <textarea name="bio" class="form-control" rows="3" placeholder="Brief biography (2-3 sentences)..."></textarea>
-        </div>
       </div>
-      <button type="submit" class="btn btn-gold">+ Add Executive</button>
-    </form>
-  </div>
-</div>
-
-<!-- Executives — grouped by category, each a collapsible dropdown -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>All Executives (<%= executives.length %>)</h3>
-  </div>
-  <div class="admin-card-body" style="padding:0;">
-    <%
-      const execGroups = [
-        { key: 'coordinator',        label: 'Regional Coordinator (Current)', members: executives.filter(e => e.category === 'coordinator') },
-        { key: 'rec',                label: 'REC Members',                    members: executives.filter(e => e.category === 'rec') },
-        { key: 'school-president',   label: 'MSA Presidents',                 members: executives.filter(e => e.category === 'school-president').sort((a,b) => (a.school||'').localeCompare(b.school||'')) },
-        { key: 'standing-committee', label: 'Standing Committee Reps',        members: executives.filter(e => e.category === 'standing-committee') },
-        { key: 'past-coordinator',   label: 'Past Regional Coordinators',     members: executives.filter(e => e.category === 'past-coordinator') },
-      ];
-      const groupBadge = { coordinator: 'badge-gold', rec: 'badge-green', 'school-president': 'badge-blue', 'standing-committee': 'badge-purple', 'past-coordinator': 'badge-orange' };
-    %>
-    <% execGroups.forEach(group => { %>
-    <details class="admin-exec-group" <%= group.key === 'coordinator' || group.key === 'rec' ? 'open' : '' %>>
-      <summary>
-        <span><%= group.label %></span>
-        <span class="badge <%= groupBadge[group.key] %>"><%= group.members.length %></span>
-      </summary>
-      <div class="admin-exec-group-body">
-        <% if (!group.members.length) { %>
-        <div style="padding:1.2rem;color:var(--text-muted);font-size:0.85rem;">No one in this category yet.</div>
-        <% } %>
-        <% group.members.forEach((exec, i) => { %>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
-          <div style="display:flex;align-items:center;gap:0.7rem;flex:1;min-width:160px;">
-            <div style="width:38px;height:38px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:var(--link);flex-shrink:0;border:1px solid var(--border);"><%= exec.name.charAt(0) %></div>
-            <div style="min-width:0;">
-              <div style="font-weight:700;font-size:0.88rem;color:var(--heading);"><%= exec.name %></div>
-              <div style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;"><%= exec.category === 'past-coordinator' && exec.tenure ? exec.tenure + ' ' + exec.position : exec.position %></div>
-              <div style="font-size:0.7rem;color:var(--text-muted);"><%= exec.school %></div>
-            </div>
-          </div>
-          <div style="display:flex;gap:0.4rem;flex-shrink:0;">
-            <a href="/admin/executives/<%= exec._id %>/edit" class="btn btn-sm btn-outline-gold">Edit</a>
-            <form action="/admin/executives/<%= exec._id %>/delete" method="POST" style="display:inline;">
-              <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete <%= exec.name %>?">Delete</button>
-            </form>
-          </div>
-        </div>
-        <% }) %>
+      <div class="field">
+        <label for="ex-tenure">Administration year</label>
+        <input class="input" id="ex-tenure" name="tenure" placeholder="e.g. 2025/2026" value="<%= _year && _year !== 'none' ? _year : '' %>">
+        <div class="hint">This decides which year folder they are filed in.</div>
       </div>
-    </details>
-    <% }) %>
-  </div>
-</div>
-
-<!-- ── DRAG & DROP REORDER ── -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>Drag & Drop Reorder</h3>
-    <button class="btn btn-gold btn-sm save-order-btn" id="saveOrderBtn" onclick="saveOrder()">Save Order</button>
-  </div>
-  <div class="admin-card-body">
-    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.2rem;">Drag people up or down to set the order they appear on the leadership page. Click <strong>Save Order</strong> when done.</p>
-
-    <!-- Category tabs -->
-    <div class="reorder-tabs">
-      <button class="reorder-tab active" onclick="showReorderGroup('rec', this)">REC & Coordinator</button>
-      <button class="reorder-tab" onclick="showReorderGroup('school-president', this)">MSA Presidents</button>
-      <button class="reorder-tab" onclick="showReorderGroup('standing-committee', this)">Standing Committee</button>
-      <button class="reorder-tab" onclick="showReorderGroup('past-coordinator', this)">Past Coordinators</button>
+      <div class="field">
+        <label>Photo <span class="opt">(optional)</span></label>
+        <div class="dz-current" hidden></div>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop a photo or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP, up to 5 MB</div>
+          <input type="file" name="photoFile" accept="image/*" aria-label="Choose a photo">
+          <div class="preview-grid"></div>
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="photo" placeholder="https://…" style="margin-top:8px" aria-label="Photo link">
+      </div>
+      <div class="field">
+        <label for="ex-bio">Short bio <span class="opt">(optional)</span></label>
+        <textarea class="input" id="ex-bio" name="bio" rows="4" placeholder="Two or three sentences about them."></textarea>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="ex-wa">WhatsApp number <span class="opt">(optional)</span></label><input class="input" id="ex-wa" name="whatsapp" placeholder="e.g. 2348012345678"></div>
+        <div class="field"><label for="ex-mail">Email <span class="opt">(optional)</span></label><input class="input" id="ex-mail" type="email" name="email" placeholder="name@example.com"></div>
+      </div>
     </div>
-
-    <!-- Reorder lists per group -->
-    <% const groups = {
-      'rec':              executives.filter(e => e.category === 'rec' || e.category === 'coordinator'),
-      'school-president': executives.filter(e => e.category === 'school-president').sort((a,b) => (a.school||'').localeCompare(b.school||'')),
-      'standing-committee': executives.filter(e => e.category === 'standing-committee'),
-      'past-coordinator': executives.filter(e => e.category === 'past-coordinator')
-    }; %>
-
-    <% Object.entries(groups).forEach(([groupKey, groupMembers]) => { %>
-    <div class="reorder-list" id="reorder-<%= groupKey %>" style="<%= groupKey !== 'rec' ? 'display:none;' : '' %>">
-      <% if (!groupMembers.length) { %>
-      <div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:0.85rem;border:2px dashed var(--border);border-radius:10px;">
-        No members in this group yet. Add them above.
-      </div>
-      <% } %>
-      <% groupMembers.forEach(exec => { %>
-      <div class="reorder-item" draggable="true" data-id="<%= exec._id %>" data-group="<%= groupKey %>">
-        <span class="reorder-handle">⠿⠿</span>
-        <% if (exec.photo) { %>
-          <img src="<%= exec.photo %>" class="reorder-avatar" alt="<%= exec.name %>">
-        <% } else { %>
-          <div class="reorder-avatar"><%= exec.name.charAt(0) %></div>
-        <% } %>
-        <div class="reorder-info">
-          <div class="reorder-name"><%= exec.name === '[Vacant]' ? exec.position + ' (Vacant)' : exec.name %></div>
-          <div class="reorder-pos"><%= exec.position %> · <%= exec.school %></div>
-        </div>
-        <span style="font-size:0.7rem;color:var(--text-muted);flex-shrink:0;">#<span class="order-num"><%= exec.order || 0 %></span></span>
-      </div>
-      <% }) %>
+    <div class="dw-f">
+      <button class="btn btn-danger-soft" type="submit" formnovalidate data-edit-only hidden data-confirm="Delete this executive?" data-confirm-text="They will be removed from the Leadership page straight away." aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-mode-submit data-edit="Save changes">Add executive</button>
     </div>
-    <% }) %>
-  </div>
-</div>
+  </form>
+</dialog>
 
 <%- include('layout-bottom') %>
 
 <script>
-// ── REORDER GROUP TABS ──
-function showReorderGroup(group, btn) {
-  document.querySelectorAll('.reorder-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('.reorder-list').forEach(l => l.style.display = 'none');
-  document.getElementById('reorder-' + group).style.display = 'flex';
-}
+// Drag to reorder (vanilla JS). Drag a card by its handle or the card itself, within its own group.
+(function () {
+  'use strict';
+  var drag = null, changed = false, lastOver = null;
 
-// ── DRAG AND DROP ──
-let dragSrc = null;
-
-document.querySelectorAll('.reorder-item').forEach(item => {
-  item.addEventListener('dragstart', function(e) {
-    dragSrc = this;
-    this.classList.add('dragging');
-    e.dataTransfer.effectAllowed = 'move';
-  });
-  item.addEventListener('dragend', function() {
-    this.classList.remove('dragging');
-    document.querySelectorAll('.reorder-item').forEach(i => i.classList.remove('drag-over'));
-    updateOrderNumbers();
-    document.getElementById('saveOrderBtn').classList.add('visible');
-  });
-  item.addEventListener('dragover', function(e) {
-    e.preventDefault();
-    if (dragSrc === this) return;
-    // Only allow within same group
-    if (dragSrc.dataset.group !== this.dataset.group) return;
-    this.classList.add('drag-over');
-    e.dataTransfer.dropEffect = 'move';
-  });
-  item.addEventListener('dragleave', function() {
-    this.classList.remove('drag-over');
-  });
-  item.addEventListener('drop', function(e) {
-    e.preventDefault();
-    if (dragSrc === this) return;
-    if (dragSrc.dataset.group !== this.dataset.group) return;
-    this.classList.remove('drag-over');
-    const list = this.parentNode;
-    const items = [...list.querySelectorAll('.reorder-item')];
-    const srcIdx  = items.indexOf(dragSrc);
-    const destIdx = items.indexOf(this);
-    if (srcIdx < destIdx) {
-      list.insertBefore(dragSrc, this.nextSibling);
-    } else {
-      list.insertBefore(dragSrc, this);
-    }
-  });
-});
-
-// Touch support for mobile
-let touchSrc = null, touchClone = null;
-document.querySelectorAll('.reorder-item').forEach(item => {
-  item.addEventListener('touchstart', function(e) {
-    touchSrc = this;
-    this.classList.add('dragging');
-  }, { passive: true });
-  item.addEventListener('touchend', function(e) {
-    if (!touchSrc) return;
-    touchSrc.classList.remove('dragging');
-    const touch = e.changedTouches[0];
-    const el = document.elementFromPoint(touch.clientX, touch.clientY);
-    const target = el?.closest('.reorder-item');
-    if (target && target !== touchSrc && target.dataset.group === touchSrc.dataset.group) {
-      const list = target.parentNode;
-      const items = [...list.querySelectorAll('.reorder-item')];
-      const si = items.indexOf(touchSrc), di = items.indexOf(target);
-      list.insertBefore(touchSrc, si < di ? target.nextSibling : target);
-    }
-    updateOrderNumbers();
-    document.getElementById('saveOrderBtn').classList.add('visible');
-    touchSrc = null;
-  }, { passive: true });
-});
-
-function updateOrderNumbers() {
-  document.querySelectorAll('.reorder-list').forEach(list => {
-    list.querySelectorAll('.reorder-item').forEach((item, idx) => {
-      const numEl = item.querySelector('.order-num');
-      if (numEl) numEl.textContent = idx + 1;
+  function cardOf(el) { return el && el.closest ? el.closest('.card[data-id]') : null; }
+  function kids(list) { return Array.prototype.slice.call(list.children).filter(function (n) { return n.classList.contains('card'); }); }
+  function place(src, target) {
+    var list = target.parentNode, all = kids(list);
+    if (all.indexOf(src) < all.indexOf(target)) list.insertBefore(src, target.nextSibling);
+    else list.insertBefore(src, target);
+    changed = true;
+  }
+  function save() {
+    var items = [];
+    document.querySelectorAll('[data-items]').forEach(function (list) {
+      kids(list).forEach(function (c, i) { items.push({ id: c.dataset.id, order: i + 1 }); });
     });
-  });
-}
-
-async function saveOrder() {
-  const items = [];
-  document.querySelectorAll('.reorder-item').forEach((item, idx) => {
-    // Get position within its own list
-    const list = item.parentNode;
-    const siblings = [...list.querySelectorAll('.reorder-item')];
-    const pos = siblings.indexOf(item);
-    items.push({ id: item.dataset.id, order: pos + 1 });
-  });
-
-  try {
-    const res = await fetch('/admin/executives/reorder', {
+    fetch('/admin/executives/reorder', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items })
+      body: JSON.stringify({ items: items })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('save failed');
+      return res.json();
+    }).then(function (data) {
+      if (!data.success) throw new Error('save failed');
+      if (window.adminToast) window.adminToast('Order saved');
+    }).catch(function () {
+      if (window.adminToast) window.adminToast('Could not save the order', 'error');
     });
-    const data = await res.json();
-    if (data.success) {
-      document.getElementById('saveOrderBtn').classList.remove('visible');
-      // Show success briefly
-      const btn = document.getElementById('saveOrderBtn');
-      btn.textContent = '✓ Saved!';
-      btn.classList.add('visible');
-      setTimeout(() => {
-        btn.textContent = 'Save Order';
-        btn.classList.remove('visible');
-      }, 2000);
-    }
-  } catch (err) {
-    alert('Failed to save order. Please try again.');
   }
-}
+  function finish() {
+    if (drag) drag.classList.remove('dragging');
+    document.querySelectorAll('.card.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+    var wasChanged = changed;
+    drag = null; lastOver = null; changed = false;
+    if (wasChanged) save();
+  }
+
+  // Mouse / pen: HTML5 drag and drop
+  document.addEventListener('dragstart', function (e) {
+    var c = cardOf(e.target);
+    if (!c) return;
+    drag = c; changed = false;
+    c.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', c.dataset.id); } catch (err) {}
+  });
+  document.addEventListener('dragover', function (e) {
+    if (!drag) return;
+    var t = cardOf(e.target);
+    if (!t || t === drag || t.parentNode !== drag.parentNode) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (lastOver && lastOver !== t) lastOver.classList.remove('drag-over');
+    t.classList.add('drag-over');
+    lastOver = t;
+  });
+  document.addEventListener('drop', function (e) {
+    if (!drag) return;
+    var t = cardOf(e.target);
+    if (!t || t === drag || t.parentNode !== drag.parentNode) return;
+    e.preventDefault();
+    t.classList.remove('drag-over');
+    place(drag, t);
+  });
+  document.addEventListener('dragend', finish);
+
+  // Touch: start on the grip handle, then move the finger over the card to place it
+  var touching = false;
+  document.addEventListener('touchstart', function (e) {
+    var h = e.target.closest && e.target.closest('[data-drag-handle]');
+    var c = h && cardOf(h);
+    if (!c) return;
+    drag = c; changed = false; touching = true;
+    c.classList.add('dragging');
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!drag || !touching) return;
+    e.preventDefault();
+    var p = e.touches[0];
+    var t = cardOf(document.elementFromPoint(p.clientX, p.clientY));
+    if (!t || t === drag || t.parentNode !== drag.parentNode || t === lastOver) return;
+    if (lastOver) lastOver.classList.remove('drag-over');
+    t.classList.add('drag-over');
+    lastOver = t;
+    place(drag, t);
+  }, { passive: false });
+  document.addEventListener('touchend', function () {
+    if (!touching) return;
+    touching = false;
+    finish();
+  });
+  document.addEventListener('touchcancel', function () {
+    if (!touching) return;
+    touching = false;
+    finish();
+  });
+})();
 </script>

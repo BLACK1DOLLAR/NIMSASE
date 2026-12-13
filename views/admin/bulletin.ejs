@@ -1,98 +1,176 @@
 <%- include('layout-top') %>
+<%
+  const _b = (typeof bulletins !== 'undefined' && bulletins) ? bulletins : [];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const num = (v) => { const x = parseInt(v, 10); return isNaN(x) ? 0 : x; };
+  const sorted = _b.slice().sort((a, b) => (num(b.year) - num(a.year)) || (num(b.issue) - num(a.issue)));
+  const years = [...new Set(_b.map(b => String(b.year)).filter(Boolean))].sort((a, b) => num(b) - num(a));
+  const issueLabel = (v) => (/^\d+$/.test(String(v || '').trim()) ? 'Issue ' + String(v).trim() : String(v || '').trim());
+  const hasPdf = (b) => !!b.pdfUrl && b.pdfUrl !== '#';
+  const editData = (b) => JSON.stringify({
+    action: '/admin/bulletin/' + b._id + '/edit',
+    del: '/admin/bulletin/' + b._id + '/delete',
+    image: b.coverImage || '',
+    fields: { title: b.title, month: b.month, year: b.year, issue: b.issue || '', summary: b.summary || '', coverImageFile: '', coverImage: '', pdfUrl: '', featured: !!b.featured }
+  });
+%>
 
-<div class="admin-header">
-  <h1>Manage Bulletins</h1>
-  <p>Upload new bulletin issues and manage the archive of The Pulse newsletter.</p>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Upload New Bulletin Issue</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/bulletin" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Bulletin Title *</label>
-          <input type="text" name="title" class="form-control" placeholder="e.g. The Pulse — March 2026" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Month *</label>
-          <select name="month" class="form-control" required>
-            <% ['January','February','March','April','May','June','July','August','September','October','November','December'].forEach(m => { %>
-              <option value="<%= m %>"><%= m %></option>
-            <% }) %>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Year *</label>
-          <input type="text" name="year" class="form-control" value="<%= new Date().getFullYear() %>" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Issue Label</label>
-          <input type="text" name="issue" class="form-control" placeholder="e.g. Vol. 3, Issue 3">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Cover Image</label>
-          <div class="drop-zone" style="margin-bottom:0.5rem;">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag cover image here</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — max 5MB (optional)</div>
-            <input type="file" name="coverImageFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="coverImage" class="form-control" placeholder="Or paste image URL (optional)">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Bulletin PDF</label>
-          <div class="drop-zone" style="margin-bottom:0.5rem;">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag PDF here</div>
-            <div class="drop-zone-sub">PDF files only — max 5MB</div>
-            <input type="file" name="pdfFile" accept=".pdf,application/pdf">
-          </div>
-          <input type="url" name="pdfUrl" class="form-control" placeholder="Or paste Google Drive / external PDF link">
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Summary / Teaser</label>
-          <textarea name="summary" class="form-control" rows="3" placeholder="Brief summary of this issue's contents..."></textarea>
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-check">
-            <input type="checkbox" name="featured" value="on">
-            <span>Set as <strong>featured</strong> (latest issue shown on homepage and bulletin page)</span>
-          </label>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">+ Upload Bulletin</button>
-    </form>
-  </div>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>All Bulletins (<%= bulletins.length %>)</h3>
-  </div>
-  <div class="admin-card-body" style="padding:0;">
-    <% bulletins.forEach((b,i) => { %>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
-      <div style="flex:1;min-width:160px;">
-        <div style="font-weight:700;font-size:0.88rem;color:var(--heading);margin-bottom:0.2rem;"><%= b.title %></div>
-        <div style="font-size:0.75rem;color:var(--text-muted);"><%= b.issue || b.month+' '+b.year %></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;flex-wrap:wrap;">
-        <span class="badge <%= b.featured?'badge-gold':'badge-green' %>"><%= b.featured?'Featured':'Archived' %></span>
-        <% if (!b.featured) { %>
-        <form action="/admin/bulletin/<%= b._id %>/feature" method="POST" style="display:inline;">
-          <button type="submit" class="btn btn-sm btn-outline-gold">Set Featured</button>
-        </form>
-        <% } %>
-        <a href="<%= b.pdfUrl %>" class="btn btn-sm btn-green" target="_blank">PDF</a>
-        <form action="/admin/bulletin/<%= b._id %>/delete" method="POST" style="display:inline;">
-          <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this bulletin?">Delete</button>
-        </form>
+<div style="--tint:var(--t-bulletins);--ink2:var(--i-bulletins)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="/admin/library">Library</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Bulletins</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>
+      <div>
+        <h1>Bulletins <span class="count"><%= typeof sectionTotal !== 'undefined' ? sectionTotal : _b.length %></span></h1>
+        <p>Issues of The Pulse magazine. The featured issue shows on the homepage.</p>
       </div>
     </div>
-    <% }) %>
+    <div class="ph-acts">
+      <button class="btn btn-primary" type="button" data-open="bulletinDrawer" data-primary-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add issue</button>
+    </div>
   </div>
 </div>
+
+<%- include('partials/section-folders', { sfNoun: 'issues' }) %>
+<div data-list-scope>
+  <% if (_b.length) { %>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Search bulletins" aria-label="Search bulletins"></label>
+    <label class="fpill">Year
+      <select data-filter="year" aria-label="Filter by year"><option value="">All</option><% years.forEach(y => { %><option><%= y %></option><% }) %></select>
+      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+    </label>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="items" data-items>
+    <% sorted.forEach(b => { %>
+    <article class="card<%= b.featured ? ' is-featured' : '' %>" data-item data-year="<%= b.year %>" data-key="bulletins" data-title="<%= b.title %>"
+             data-search="<%= b.title %> <%= b.month %> <%= b.year %> <%= b.issue %> <%= b.summary %>" style="--tint:var(--t-bulletins);--ink2:var(--i-bulletins)">
+      <div class="card-img portrait">
+        <% if (b.coverImage) { %><img src="<%= b.coverImage %>" alt="" loading="lazy"><% } else { %><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><% } %>
+      </div>
+      <div class="card-body">
+        <div class="menu card-menu">
+          <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for <%= b.title %>"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+          <div class="menu-pop" role="menu">
+            <button type="button" role="menuitem" data-open="bulletinDrawer" data-edit="<%= editData(b) %>"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+            <% if (hasPdf(b)) { %><a href="<%= b.pdfUrl %>" target="_blank" rel="noopener" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Open PDF</a><% } %>
+            <% if (!b.featured) { %>
+            <form action="/admin/bulletin/<%= b._id %>/feature" method="POST">
+              <button type="submit" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Set as featured</button>
+            </form>
+            <% } %>
+            <hr>
+            <form action="/admin/bulletin/<%= b._id %>/delete" method="POST">
+              <button type="submit" class="danger" role="menuitem" data-confirm="Delete “<%= b.title %>”?" data-confirm-text="It will be removed from the website straight away."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+            </form>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="card-meta">
+            <% if (b.issue) { %><span class="chip"><%= issueLabel(b.issue) %></span><% } %>
+            <span class="chip"><%= b.month %> <%= b.year %></span>
+            <% if (b.featured) { %><span class="chip gold"><svg class="ic sm" aria-hidden="true"><use href="#i-star"/></svg>Featured</span><% } %>
+          </div>
+          <div class="card-title"><%= b.title %></div>
+          <div class="card-sub"><%= b.summary %></div>
+        </div>
+        <div class="card-foot">
+          <% if (hasPdf(b)) { %>
+          <a class="btn btn-ghost btn-sm" href="<%= b.pdfUrl %>" target="_blank" rel="noopener"><svg class="ic sm" aria-hidden="true"><use href="#i-file"/></svg>Open PDF</a>
+          <% } %>
+          <button class="btn btn-ghost btn-sm" type="button" data-open="bulletinDrawer" data-edit="<%= editData(b) %>" aria-label="Edit <%= b.title %>"><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+        </div>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+  <div class="no-match">No issues match. Clear the search or filter.</div>
+
+  <% if (!_b.length) { %>
+  <div class="empty" style="--tint:var(--t-bulletins);--ink2:var(--i-bulletins)">
+    <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></div>
+    <h3>No bulletins yet</h3>
+    <p>Upload the first issue of The Pulse.</p>
+    <button class="btn btn-primary" type="button" data-open="bulletinDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add issue</button>
+  </div>
+  <% } %>
+</div>
+
+<!-- ── Add / edit drawer ── -->
+<dialog class="drawer" id="bulletinDrawer" aria-labelledby="bulletinDrawerTitle" style="--tint:var(--t-bulletins);--ink2:var(--i-bulletins)">
+  <form class="dw-form" action="/admin/bulletin" method="POST" enctype="multipart/form-data" data-edit-form>
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>
+      <div>
+        <h2 id="bulletinDrawerTitle" data-mode-title data-edit="Edit issue">Add an issue</h2>
+        <p>It shows on the Bulletins page as soon as you save.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label for="bul-title">Title</label>
+        <input class="input" id="bul-title" name="title" required placeholder="e.g. The Pulse — March 2026">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="bul-month">Month</label>
+          <select class="input" id="bul-month" name="month" required>
+            <% MONTHS.forEach(m => { %><option><%= m %></option><% }) %>
+          </select>
+        </div>
+        <div class="field"><label for="bul-year">Year</label><input class="input" id="bul-year" type="number" name="year" min="2000" max="2100" step="1" required value="<%= new Date().getFullYear() %>"></div>
+      </div>
+      <div class="field">
+        <label for="bul-issue">Issue number <span class="opt">(optional)</span></label>
+        <input class="input" id="bul-issue" type="text" inputmode="numeric" name="issue" placeholder="e.g. 3">
+      </div>
+      <div class="field">
+        <label>Cover picture <span class="opt">(optional)</span></label>
+        <div class="dz-current" hidden></div>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop the cover or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP, up to 5 MB</div>
+          <input type="file" name="coverImageFile" accept="image/*" aria-label="Choose a cover picture">
+          <div class="preview-grid"></div>
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="coverImage" placeholder="https://…" style="margin-top:8px" aria-label="Cover picture link">
+      </div>
+      <div class="field">
+        <label>PDF</label>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></div>
+          <div class="dz-text"><b>Drop the PDF or click to choose</b></div>
+          <div class="dz-sub">PDF only, up to 5 MB</div>
+          <input type="file" name="pdfFile" accept="application/pdf" aria-label="Choose the PDF">
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="pdfUrl" placeholder="https://…" style="margin-top:8px" aria-label="PDF link">
+      </div>
+      <div class="field">
+        <label for="bul-summary">Summary <span class="opt">(optional)</span></label>
+        <textarea class="input" id="bul-summary" name="summary" rows="3" placeholder="What is in this issue?"></textarea>
+      </div>
+      <label class="switch">
+        <input type="checkbox" name="featured">
+        <span class="track"></span>
+        <span class="tx"><b>Feature this issue</b><span>Shows on the homepage and first on the Bulletins page. Only one issue can be featured.</span></span>
+      </label>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-danger-soft" type="submit" formnovalidate data-edit-only hidden data-confirm="Delete this issue?" data-confirm-text="It will be removed from the website straight away." aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-mode-submit data-edit="Save changes">Add issue</button>
+    </div>
+  </form>
+</dialog>
 
 <%- include('layout-bottom') %>

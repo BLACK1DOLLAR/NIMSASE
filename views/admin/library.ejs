@@ -1,0 +1,41 @@
+<%- include('layout-top') %>
+<% const _lf = (typeof folders !== 'undefined' && folders) ? folders : []; const _total = _lf.reduce((n, f) => n + (f.count || 0), 0); %>
+
+<div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Library</span></div>
+<div class="ph">
+  <div class="ph-main">
+    <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg></span>
+    <div>
+      <h1>Library <span class="count"><%= _total %> items</span></h1>
+      <p>Every kind of upload has its own folder. Open a folder to see, add, edit or remove what is in it.</p>
+    </div>
+  </div>
+</div>
+
+<div data-list-scope>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Find a folder" aria-label="Find a folder"></label>
+  </div>
+  <div data-items>
+    <%- include('partials/folder-grid', { folders: _lf, row: false }) %>
+  </div>
+  <div class="no-match">No folder matches that.</div>
+</div>
+
+<div class="sec-h"><h2>Site</h2></div>
+<div class="folders">
+  <div class="folder" style="--tint:var(--t-users);--ink2:var(--i-users)">
+    <a class="f-link" href="/admin/users" aria-label="Open Users"></a>
+    <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+    <div class="f-name">Users</div><div class="f-blurb">Accounts and admin access</div>
+    <div class="f-meta"><span class="u">People</span><span class="c num"><%= (typeof navCounts !== 'undefined' && navCounts.users) || 0 %></span></div>
+  </div>
+  <div class="folder" style="--tint:var(--t-acknowledgement);--ink2:var(--i-acknowledgement)">
+    <a class="f-link" href="/admin/settings" aria-label="Open Settings"></a>
+    <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span>
+    <div class="f-name">Settings</div><div class="f-blurb">Contacts, socials, links, hero image</div>
+    <div class="f-meta"><span class="u">Site-wide</span></div>
+  </div>
+</div>
+
+<%- include('layout-bottom') %>

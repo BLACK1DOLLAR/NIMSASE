@@ -10,6 +10,7 @@ const institutionSchema = new mongoose.Schema({
   dental_quota:  { type: Number, default: 0 },
   status:        { type: String, default: 'Fully Accredited' },
   order:         { type: Number, default: 0 },
+  folder:        { type: String, default: '' },   // Folder _id as string; '' = unfiled
 }, { timestamps: true });
 
 module.exports = mongoose.model('Institution', institutionSchema);

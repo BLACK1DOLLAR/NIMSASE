@@ -1,59 +1,89 @@
 <%- include('layout-top') %>
+<%
+  const _u = (typeof users !== 'undefined' && users) ? users : [];
+  const _me = (user && user.id) ? String(user.id) : '';
+  const fmtJoined = (d) => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const ini = (n) => (n || '?').toString().trim().charAt(0).toUpperCase() || '?';
+%>
 
-<div class="admin-header">
-  <h1>Manage Users</h1>
-  <p>View registered users, promote admins, and remove accounts.</p>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>All Users (<%= users.length %>)</h3>
-    <span class="badge badge-gold"><%= users.filter(u=>u.role==='admin').length %> admin<%= users.filter(u=>u.role==='admin').length!==1?'s':'' %></span>
-  </div>
-  <div class="admin-card-body" style="padding:0;">
-    <% users.forEach((u, i) => { %>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
-      <!-- Avatar + name -->
-      <div style="display:flex;align-items:center;gap:0.7rem;flex:1;min-width:140px;">
-        <div style="width:36px;height:36px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:var(--link);flex-shrink:0;border:1px solid var(--border);">
-          <%= u.name.charAt(0).toUpperCase() %>
-        </div>
-        <div style="min-width:0;">
-          <div style="font-weight:700;font-size:0.88rem;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            <%= u.name %>
-            <% if (u._id.toString() === user.id) { %><span class="badge badge-green" style="margin-left:4px;font-size:0.58rem;">You</span><% } %>
-          </div>
-          <div style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;"><%= u.email %></div>
-          <% if (u.institution) { %><div style="font-size:0.7rem;color:var(--text-muted);"><%= u.institution %><% if(u.level){%> · <%=u.level%><% } %></div><% } %>
-        </div>
+<div style="--tint:var(--t-users);--ink2:var(--i-users)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Users</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>
+      <div>
+        <h1>Users <span class="count"><%= _u.length %></span></h1>
+        <p>Everyone who has signed up. Admins can open this dashboard.</p>
       </div>
-      <!-- Role + date -->
-      <div style="display:flex;align-items:center;gap:0.6rem;flex-shrink:0;">
-        <span class="badge <%= u.role==='admin'?'badge-gold':'badge-blue' %>"><%= u.role %></span>
-        <span style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap;"><%= new Date(u.createdAt).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) %></span>
-      </div>
-      <!-- Actions -->
-      <% if (u._id.toString() !== user.id) { %>
-      <div style="display:flex;gap:0.4rem;flex-shrink:0;flex-wrap:wrap;">
-        <form action="/admin/users/<%= u._id %>/toggle-admin" method="POST" style="display:inline;">
-          <button type="submit" class="btn btn-sm btn-outline-gold" data-confirm="Change role for <%= u.name %>?">
-            <%= u.role==='admin'?'Remove Admin':'Make Admin' %>
-          </button>
-        </form>
-        <form action="/admin/users/<%= u._id %>/delete" method="POST" style="display:inline;">
-          <button type="submit" class="btn btn-sm btn-danger" data-confirm="Permanently delete <%= u.name %>?">Delete</button>
-        </form>
-      </div>
-      <% } else { %>
-      <span style="font-size:0.75rem;color:var(--text-muted);font-style:italic;flex-shrink:0;">Current account</span>
-      <% } %>
     </div>
-    <% }) %>
   </div>
 </div>
 
-<div class="info-box">
-  <p><strong>Warning:</strong> Deleting a user is permanent. Promoting to admin gives full access to manage all site content.</p>
+<div data-list-scope>
+  <% if (_u.length) { %>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Search by name, email or school" aria-label="Search users"></label>
+    <label class="fpill">Role
+      <select data-filter="role" aria-label="Filter by role"><option value="">All</option><option value="admin">Admin</option><option value="user">Member</option></select>
+      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+    </label>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>School</th><th>Joined</th><th>Role</th><th><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody data-items>
+        <% _u.forEach(u => {
+             const isMe = String(u._id) === _me;
+             const isAdmin = u.role === 'admin';
+        %>
+        <tr data-item data-role="<%= u.role %>" data-search="<%= u.name %> <%= u.email %> <%= u.institution || '' %> <%= u.level || '' %>">
+          <td>
+            <div style="display:flex;align-items:center;gap:12px;min-width:0">
+              <span class="a-av" style="width:32px;height:32px;font-size:13px"><%= ini(u.name) %></span>
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px"><%= u.name %><% if (isMe) { %> <span class="chip ok" style="margin-left:6px">You</span><% } %></div>
+                <div class="hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= u.email %></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div><%= u.institution || '—' %></div>
+            <% if (u.level) { %><div class="hint"><%= u.level %></div><% } %>
+          </td>
+          <td><span class="hint" style="margin-top:0;white-space:nowrap"><%= fmtJoined(u.createdAt) %></span></td>
+          <td><span class="chip <%= isAdmin ? 'ok' : 'muted' %>"><%= isAdmin ? 'Admin' : 'Member' %></span></td>
+          <td>
+            <% if (!isMe) { %>
+            <div class="menu">
+              <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for <%= u.name %>"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+              <div class="menu-pop" role="menu">
+                <form action="/admin/users/<%= u._id %>/toggle-admin" method="POST">
+                  <button type="submit" role="menuitem" data-confirm="Change role for <%= u.name %>?" data-confirm-tone="safe" data-confirm-ok="Yes, change" data-confirm-text="<%= isAdmin ? 'They will become a member.' : 'They will get full access to manage the site.' %>"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><%= isAdmin ? 'Remove admin' : 'Make admin' %></button>
+                </form>
+                <hr>
+                <form action="/admin/users/<%= u._id %>/delete" method="POST">
+                  <button type="submit" class="danger" role="menuitem" data-confirm="Delete <%= u.name %>?" data-confirm-text="This cannot be undone. Their account is removed for good."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete account</button>
+                </form>
+              </div>
+            </div>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="no-match">No users match. Clear the search or filter.</div>
+  <% } else { %>
+  <div class="empty" style="--tint:var(--t-users);--ink2:var(--i-users)">
+    <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></div>
+    <h3>No users yet</h3>
+    <p>People who sign up on the website will show up here.</p>
+  </div>
+  <% } %>
 </div>
 
 <%- include('layout-bottom') %>

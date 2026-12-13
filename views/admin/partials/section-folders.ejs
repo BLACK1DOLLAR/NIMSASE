@@ -1,0 +1,138 @@
+<%#
+  Folders inside a section (Events, News, Bulletins, Gallery, Member Schools, Acknowledgement).
+  Needs the locals the list routes pass: folders, unfiledCount, currentFolder, folderParam,
+  folderSection, schoolsList, eventsList. Optional: sfNoun ("events", "posts"...).
+%>
+<%
+  const _sfSec   = (typeof folderSection !== 'undefined' && folderSection) ? folderSection : '';
+  if (_sfSec) {
+  const _sfPaths = { events: '/admin/events', news: '/admin/news', bulletins: '/admin/bulletin', gallery: '/admin/gallery', schools: '/admin/institutions', acknowledgement: '/admin/acknowledgement' };
+  const _sfNames = { events: 'Events', news: 'News', bulletins: 'Bulletins', gallery: 'Gallery', schools: 'Member Schools', acknowledgement: 'Acknowledgement' };
+  const _sfPath  = _sfPaths[_sfSec];
+  const _sfList  = (typeof folders !== 'undefined' && Array.isArray(folders)) ? folders : [];
+  const _sfCur   = (typeof currentFolder !== 'undefined' && currentFolder) ? currentFolder : null;
+  const _sfParam = (typeof folderParam !== 'undefined' && folderParam) ? folderParam : '';
+  const _sfUnf   = (typeof unfiledCount !== 'undefined' && unfiledCount) ? unfiledCount : 0;
+  const _sfNoun  = (typeof sfNoun !== 'undefined' && sfNoun) ? sfNoun : 'items';
+  const _sfSchools = (typeof schoolsList !== 'undefined' && schoolsList) ? schoolsList : [];
+  const _sfEvents  = (typeof eventsList !== 'undefined' && eventsList) ? eventsList : [];
+  const _sfReturn  = _sfPath + (_sfParam ? '?folder=' + _sfParam : '');
+%>
+<div class="sf" data-folder-section="<%= _sfSec %>" data-folder-param="<%= _sfParam %>" data-folder-path="<%= _sfPath %>"
+     data-folder-options="<%= JSON.stringify(_sfList.map(f => ({ id: String(f._id), name: f.name }))) %>">
+<% if (_sfCur) { %>
+  <div class="sf-bar" style="--tint:var(--ft-<%= _sfSec %>);--ink2:var(--fi-<%= _sfSec %>)">
+    <a class="sf-back" href="<%= _sfPath %>"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>All <%= _sfNames[_sfSec].toLowerCase() %></a>
+    <span class="sf-cur"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><%= _sfCur.name %>
+      <% if (_sfCur.linkLabel) { %><span class="sf-link"><%= _sfCur.linkKind === 'school' ? 'School' : 'Event' %>: <%= _sfCur.linkLabel %></span><% } %>
+    </span>
+    <% if (_sfCur._id !== 'unfiled') { %>
+    <div class="menu sf-menu">
+      <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Folder options"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+      <div class="menu-pop" role="menu">
+        <button type="button" role="menuitem" data-open="folderDrawer" data-edit='<%- JSON.stringify({ action: "/admin/folders/" + _sfCur._id + "/edit", fields: { name: _sfCur.name, linkKind: _sfCur.linkKind || "", linkRef: _sfCur.linkRef || "" } }).replace(/'/g, "&#39;") %>'><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Rename or relink</button>
+        <form action="/admin/folders/<%= _sfCur._id %>/delete" method="POST">
+          <input type="hidden" name="returnTo" value="<%= _sfPath %>">
+          <button type="submit" role="menuitem" class="danger" data-confirm="Delete this folder?" data-confirm-text="Its <%= _sfNoun %> are kept and move to Unfiled."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete folder</button>
+        </form>
+      </div>
+    </div>
+    <% } %>
+  </div>
+<% } else if (_sfList.length) { %>
+  <div class="sec-h sf-h">
+    <h2>Folders</h2>
+    <button class="more" type="button" data-open="folderDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New folder</button>
+  </div>
+  <div class="folders sf-grid">
+    <% _sfList.forEach(f => { %>
+    <div class="folder sub" style="--tint:var(--ft-<%= _sfSec %>);--ink2:var(--fi-<%= _sfSec %>)" data-title="<%= f.name %>">
+      <a class="f-link" href="<%= _sfPath %>?folder=<%= f._id %>" aria-label="Open folder <%= f.name %> (<%= f.count || 0 %> <%= _sfNoun %>)"></a>
+      <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>
+      <div class="f-name"><%= f.name %></div>
+      <div class="f-blurb"><%= f.linkLabel ? ((f.linkKind === 'school' ? 'School: ' : 'Event: ') + f.linkLabel) : 'Folder' %></div>
+      <div class="f-meta"><span class="c"><%= f.count || 0 %></span><span><%= _sfNoun %></span></div>
+    </div>
+    <% }) %>
+    <div class="folder sub unf">
+      <a class="f-link" href="<%= _sfPath %>?folder=unfiled" aria-label="Open Unfiled (<%= _sfUnf %> <%= _sfNoun %>)"></a>
+      <span class="f-ic"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>
+      <div class="f-name">Unfiled</div>
+      <div class="f-blurb">Not in a folder yet</div>
+      <div class="f-meta"><span class="c"><%= _sfUnf %></span><span><%= _sfNoun %></span></div>
+    </div>
+  </div>
+  <div class="sec-h sf-h2"><h2>Not in a folder</h2></div>
+<% } %>
+</div>
+
+<!-- New / edit folder -->
+<dialog class="drawer" id="folderDrawer" aria-labelledby="folderDrawerTitle" style="--tint:var(--t-<%= _sfSec %>);--ink2:var(--i-<%= _sfSec %>)">
+  <form class="dw-form" action="/admin/folders" method="POST" data-edit-form>
+    <input type="hidden" name="section" value="<%= _sfSec %>">
+    <input type="hidden" name="parent" value="">
+    <input type="hidden" name="returnTo" value="<%= _sfReturn %>">
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>
+      <div>
+        <h2 id="folderDrawerTitle" data-mode-title data-edit="Edit folder">New folder</h2>
+        <p>Group <%= _sfNoun %> in <%= _sfNames[_sfSec] %> so they are easy to find.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label for="fd-name">Folder name</label>
+        <input class="input" id="fd-name" name="name" required maxlength="60" placeholder="e.g. UNNMSA or SE Convention 2025">
+      </div>
+      <div class="field">
+        <label>Link it to <span class="opt">(optional)</span></label>
+        <div class="choices" data-link-kind>
+          <label class="choice"><input type="radio" name="linkKind" value="" checked><span>Nothing</span></label>
+          <label class="choice"><input type="radio" name="linkKind" value="school"><span>A member school</span></label>
+          <label class="choice"><input type="radio" name="linkKind" value="event"><span>An event</span></label>
+        </div>
+      </div>
+      <div class="field" data-link-for="school" hidden>
+        <label for="fd-school">Member school</label>
+        <select class="input" id="fd-school" data-link-select>
+          <option value="">Choose a school</option>
+          <% _sfSchools.forEach(s => { %><option value="<%= s._id %>"><%= s.acronym %> · <%= s.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="field" data-link-for="event" hidden>
+        <label for="fd-event">Event</label>
+        <select class="input" id="fd-event" data-link-select>
+          <option value="">Choose an event</option>
+          <% _sfEvents.forEach(e => { %><option value="<%= e._id %>"><%= e.title %></option><% }) %>
+        </select>
+      </div>
+      <input type="hidden" name="linkRef" value="">
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-mode-submit data-edit="Save changes">Create folder</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Move items to a folder -->
+<dialog class="confirm" id="moveDialog" aria-labelledby="moveTitle">
+  <form action="/admin/move" method="POST">
+    <input type="hidden" name="section" value="<%= _sfSec %>">
+    <input type="hidden" name="ids" value="">
+    <input type="hidden" name="returnTo" value="<%= _sfReturn %>">
+    <h2 id="moveTitle">Move to folder</h2>
+    <p data-move-what>Choose where it should go.</p>
+    <select class="input" name="folder" style="margin:12px 0 4px">
+      <option value="">Unfiled</option>
+      <% _sfList.forEach(f => { %><option value="<%= f._id %>"><%= f.name %></option><% }) %>
+    </select>
+    <% if (!_sfList.length) { %><p class="hint">No folders yet. Create one with “New folder” first.</p><% } %>
+    <div class="acts">
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Move</button>
+    </div>
+  </form>
+</dialog>
+<% } %>

@@ -1,87 +1,162 @@
 <%- include('layout-top') %>
+<%
+  const _n = (typeof news !== 'undefined' && news) ? news : [];
+  const CATS = ['Achievement', 'Outreach', 'Programs', 'Announcement', 'Award', 'Partnership'];
+  const toDate = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? new Date(d + 'T00:00:00') : new Date(d));
+  const fmt = (d) => { const x = toDate(d); return isNaN(x) ? (d || '') : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const when = (n) => { const x = toDate(n.date || n.createdAt); return isNaN(x) ? 0 : x.getTime(); };
+  const sorted = _n.slice().sort((a, b) => when(b) - when(a));
+  const categories = [...new Set(_n.map(n => n.category).filter(Boolean))].sort();
+  const suggest = [...new Set([...categories, ...CATS])];
+  const editData = (n) => JSON.stringify({
+    action: '/admin/news/' + n._id + '/edit',
+    del: '/admin/news/' + n._id + '/delete',
+    image: n.image || '',
+    fields: { title: n.title, category: n.category, date: n.date, excerpt: n.excerpt, content: n.content, image: '', featured: !!n.featured }
+  });
+%>
 
-<div class="admin-header">
-  <h1>Manage News</h1>
-  <p>Post announcements, outreach reports, and success stories.</p>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Add News Post</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/news" method="POST" enctype="multipart/form-data">
-      <div class="admin-form-grid">
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Title *</label>
-          <input type="text" name="title" class="form-control" placeholder="News headline..." required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Category *</label>
-          <select name="category" class="form-control" required>
-            <option>Achievement</option>
-            <option>Outreach</option>
-            <option>Programs</option>
-            <option>Announcement</option>
-            <option>Award</option>
-            <option>Partnership</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Date *</label>
-          <input type="date" name="date" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>" required>
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Excerpt (1–2 sentences) *</label>
-          <textarea name="excerpt" class="form-control" rows="2" required></textarea>
-        </div>
-        <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Full Content</label>
-          <textarea name="content" class="form-control" rows="5" placeholder="Full article content..."></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Article Image</label>
-          <div class="drop-zone" style="margin-bottom:0.5rem;">
-            <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-            <div class="drop-zone-text">Click or drag image here</div>
-            <div class="drop-zone-sub">JPG, PNG, WebP — max 5MB (optional)</div>
-            <input type="file" name="imageFile" accept="image/*">
-            <div class="preview-grid"></div>
-          </div>
-          <input type="url" name="image" class="form-control" placeholder="Or paste image URL (optional)">
-        </div>
-        <div class="form-group" style="display:flex;align-items:center;">
-          <label class="form-check">
-            <input type="checkbox" name="featured" value="on">
-            <span>Set as <strong>featured</strong> post</span>
-          </label>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">+ Publish Post</button>
-    </form>
-  </div>
-</div>
-
-<div class="admin-card">
-  <div class="admin-card-header"><h3>All News Posts (<%= news.length %>)</h3></div>
-  <div class="admin-card-body" style="padding:0;">
-    <% news.forEach((n,i) => { %>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:<%= i%2===0?'var(--surface)':'var(--green-pale)' %>;">
-      <div style="flex:1;min-width:160px;">
-        <div style="font-weight:700;font-size:0.88rem;color:var(--heading);margin-bottom:0.2rem;"><%= n.title %></div>
-        <div style="font-size:0.75rem;color:var(--text-muted);"><%= new Date(n.date).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) %></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;flex-wrap:wrap;">
-        <span class="badge badge-green"><%= n.category %></span>
-        <span class="badge <%= n.featured?'badge-gold':'badge-blue' %>"><%= n.featured?'Featured':'Published' %></span>
-        <form action="/admin/news/<%= n._id %>/delete" method="POST" style="display:inline;">
-          <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this post?">Delete</button>
-        </form>
+<div style="--tint:var(--t-news);--ink2:var(--i-news)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="/admin/library">Library</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>News</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg></span>
+      <div>
+        <h1>News <span class="count"><%= typeof sectionTotal !== 'undefined' ? sectionTotal : _n.length %></span></h1>
+        <p>Announcements, outreach reports and success stories. The featured post shows first on the News page.</p>
       </div>
     </div>
-    <% }) %>
-    <% if (!news.length) { %>
-    <div style="padding:2rem;text-align:center;color:var(--text-muted);font-size:0.88rem;">No posts yet. Add one above.</div>
-    <% } %>
+    <div class="ph-acts">
+      <button class="btn btn-primary" type="button" data-open="newsDrawer" data-primary-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add post</button>
+    </div>
   </div>
 </div>
+
+<%- include('partials/section-folders', { sfNoun: 'posts' }) %>
+<div data-list-scope>
+  <% if (_n.length) { %>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Search news" aria-label="Search news"></label>
+    <label class="fpill">Category
+      <select data-filter="category" aria-label="Filter by category"><option value="">All</option><% categories.forEach(c => { %><option><%= c %></option><% }) %></select>
+      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+    </label>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="items" data-items>
+    <% sorted.forEach(n => { %>
+    <article class="card<%= n.featured ? ' is-featured' : '' %>" data-item data-category="<%= n.category %>" data-key="news" data-title="<%= n.title %>"
+             data-search="<%= n.title %> <%= n.category %> <%= n.excerpt %>" style="--tint:var(--t-news);--ink2:var(--i-news)">
+      <div class="card-img">
+        <% if (n.image) { %><img src="<%= n.image %>" alt="" loading="lazy"><% } else { %><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg><% } %>
+      </div>
+      <div class="card-body">
+        <div class="menu card-menu">
+          <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for <%= n.title %>"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+          <div class="menu-pop" role="menu">
+            <button type="button" role="menuitem" data-open="newsDrawer" data-edit="<%= editData(n) %>"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+            <% if (!n.featured) { %>
+            <form action="/admin/news/<%= n._id %>/feature" method="POST">
+              <button type="submit" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Set as featured</button>
+            </form>
+            <% } %>
+            <hr>
+            <form action="/admin/news/<%= n._id %>/delete" method="POST">
+              <button type="submit" class="danger" role="menuitem" data-confirm="Delete “<%= n.title %>”?" data-confirm-text="It will be removed from the website straight away."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+            </form>
+          </div>
+        </div>
+        <div class="card-main">
+          <div class="card-meta">
+            <span class="chip"><%= n.category %></span>
+            <% if (n.featured) { %><span class="chip gold"><svg class="ic sm" aria-hidden="true"><use href="#i-star"/></svg>Featured</span><% } %>
+          </div>
+          <div class="card-title"><%= n.title %></div>
+          <div class="card-sub"><%= n.excerpt %></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-meta"><svg class="ic sm" aria-hidden="true"><use href="#i-clock"/></svg><span><%= fmt(n.date) %></span></span>
+          <button class="btn btn-ghost btn-sm" type="button" data-open="newsDrawer" data-edit="<%= editData(n) %>" aria-label="Edit <%= n.title %>"><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+        </div>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+  <div class="no-match">No posts match. Clear the search or filter.</div>
+
+  <% if (!_n.length) { %>
+  <div class="empty" style="--tint:var(--t-news);--ink2:var(--i-news)">
+    <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg></div>
+    <h3>No news yet</h3>
+    <p>Write the first post. It appears on the News page as soon as you save.</p>
+    <button class="btn btn-primary" type="button" data-open="newsDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add post</button>
+  </div>
+  <% } %>
+</div>
+
+<!-- ── Add / edit drawer ── -->
+<dialog class="drawer" id="newsDrawer" aria-labelledby="newsDrawerTitle" style="--tint:var(--t-news);--ink2:var(--i-news)">
+  <form class="dw-form" action="/admin/news" method="POST" enctype="multipart/form-data" data-edit-form>
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg></span>
+      <div>
+        <h2 id="newsDrawerTitle" data-mode-title data-edit="Edit post">Add a post</h2>
+        <p>It shows on the News page as soon as you save.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label for="news-title">Title</label>
+        <input class="input" id="news-title" name="title" required placeholder="e.g. Members reach 500 students in Enugu">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="news-cat">Category</label>
+          <input class="input" id="news-cat" name="category" list="news-cat-list" required placeholder="e.g. Outreach" autocomplete="off">
+          <datalist id="news-cat-list"><% suggest.forEach(c => { %><option value="<%= c %>"></option><% }) %></datalist>
+        </div>
+        <div class="field"><label for="news-date">Date</label><input class="input" id="news-date" type="date" name="date" required></div>
+      </div>
+      <div class="field">
+        <label for="news-excerpt">Short summary</label>
+        <textarea class="input" id="news-excerpt" name="excerpt" rows="3" required placeholder="A short line about the post"></textarea>
+        <div class="hint">One or two sentences shown on the card</div>
+      </div>
+      <div class="field">
+        <label>Picture <span class="opt">(optional)</span></label>
+        <div class="dz-current" hidden></div>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop a picture or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP, up to 5 MB</div>
+          <input type="file" name="imageFile" accept="image/*" aria-label="Choose a picture">
+          <div class="preview-grid"></div>
+        </div>
+        <div class="or-link">or paste a link</div>
+        <input class="input" type="url" name="image" placeholder="https://…" style="margin-top:8px" aria-label="Picture link">
+      </div>
+      <div class="field">
+        <label for="news-content">Full story <span class="opt">(optional)</span></label>
+        <textarea class="input" id="news-content" name="content" rows="8" placeholder="The whole article"></textarea>
+      </div>
+      <label class="switch">
+        <input type="checkbox" name="featured">
+        <span class="track"></span>
+        <span class="tx"><b>Feature this post</b><span>Shows first on the News page. Only one post can be featured.</span></span>
+      </label>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-danger-soft" type="submit" formnovalidate data-edit-only hidden data-confirm="Delete this post?" data-confirm-text="It will be removed from the website straight away." aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-mode-submit data-edit="Save changes">Add post</button>
+    </div>
+  </form>
+</dialog>
 
 <%- include('layout-bottom') %>

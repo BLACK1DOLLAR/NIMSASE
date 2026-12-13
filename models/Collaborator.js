@@ -6,6 +6,7 @@ const collaboratorSchema = new mongoose.Schema({
   bio:   { type: String, default: '' },
   photo: { type: String, default: '' },
   order: { type: Number, default: 0 },
+  folder: { type: String, default: '' },   // Folder _id as string; '' = unfiled
 }, { timestamps: true });
 
 module.exports = mongoose.model('Collaborator', collaboratorSchema);

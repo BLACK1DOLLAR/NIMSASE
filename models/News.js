@@ -8,6 +8,7 @@ const newsSchema = new mongoose.Schema({
   content:  { type: String, default: '' },
   image:    { type: String, default: '' },
   featured: { type: Boolean, default: false },
+  folder:   { type: String, default: '' },   // Folder _id as string; '' = unfiled
 }, { timestamps: true });
 
 module.exports = mongoose.model('News', newsSchema);

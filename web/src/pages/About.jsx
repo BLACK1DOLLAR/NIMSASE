@@ -57,7 +57,7 @@ export default function About() {
               <div style={{ width: 40, height: 1, background: 'var(--gold)', margin: '0.8rem auto' }} />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem' }}>
                 {[{ v: '1968', l: 'Founded' }, { v: String(schoolCount), l: 'MSAs' }, { v: '5', l: 'SE States' }, { v: 'IFMSA', l: 'Global Body' }].map(s => (
-                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', borderRadius: 'var(--radius-control)', border: '1px solid rgba(201,168,76,0.2)' }}>
+                  <div key={s.l} style={{ background: 'rgba(255,255,255,0.07)', padding: '0.9rem', borderRadius: 'var(--radius-control)', border: '1px solid rgba(146,255,95,0.2)' }}>
                     <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--gold)' }}>{s.v}</div>
                     <div style={{ fontSize: '0.62rem', opacity: 0.55, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{s.l}</div>
                   </div>
@@ -90,7 +90,7 @@ export default function About() {
 
       <section className="section">
         <div className="container">
-          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(201,168,76,0.2)' }}>
+          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(146,255,95,0.2)' }}>
             <div style={{ maxWidth: 680 }}>
               <div className="eyebrow" style={{ color: 'var(--gold)' }}>In Memoriam</div>
               <h2 style={{ color: 'white', margin: '1rem 0' }}>The MAK NiMSA Health Week</h2>

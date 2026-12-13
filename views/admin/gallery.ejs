@@ -1,89 +1,172 @@
 <%- include('layout-top') %>
+<%
+  const _ph = (typeof photos !== 'undefined' && photos) ? photos : [];
+  const ALBUMS = ['convention', 'webinar', 'campaign', 'campus', 'outreach', 'all'];
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const editData = (p) => JSON.stringify({
+    action: '/admin/gallery/' + p._id + '/edit',
+    del: '/admin/gallery/' + p._id + '/delete',
+    image: p.url || '',
+    fields: { caption: p.caption || '', category: p.category || 'campus' }
+  });
+%>
 
-<div class="admin-header">
-  <h1>Manage Gallery</h1>
-  <p>Upload photos from events, outreaches, conventions and campus life. Drag and drop up to 20 photos at once.</p>
-</div>
-
-<!-- Upload Form -->
-<div class="admin-card">
-  <div class="admin-card-header"><h3>Upload Photos</h3></div>
-  <div class="admin-card-body">
-    <form action="/admin/gallery" method="POST" enctype="multipart/form-data">
-      <!-- Multi-file drag drop zone -->
-      <div class="drop-zone" style="margin-bottom:1.2rem;">
-        <div class="drop-zone-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-        <div class="drop-zone-text">Click or drag photos here</div>
-        <div class="drop-zone-sub">JPG, PNG, WebP — max 5MB each — up to 20 photos at once</div>
-        <input type="file" name="photos" accept="image/*" multiple>
-        <div class="preview-grid"></div>
+<div style="--tint:var(--t-gallery);--ink2:var(--i-gallery)">
+  <div class="crumb"><a href="/admin">Overview</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><a href="/admin/library">Library</a><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Gallery</span></div>
+  <div class="ph">
+    <div class="ph-main">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>
+      <div>
+        <h1>Gallery <span class="count"><%= typeof sectionTotal !== 'undefined' ? sectionTotal : _ph.length %></span></h1>
+        <p>Photos shown on the Gallery page, sorted into albums.</p>
       </div>
-
-      <div class="admin-form-grid">
-        <div class="form-group">
-          <label class="form-label">Category *</label>
-          <select name="category" class="form-control" required>
-            <option value="convention">Convention</option>
-            <option value="webinar">Webinar</option>
-            <option value="campaign">Campaign / Outreach</option>
-            <option value="campus" selected>Campus Life</option>
-            <option value="outreach">Health Outreach</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Caption (optional)</label>
-          <input type="text" name="caption" class="form-control" placeholder="e.g. Annual Convention 2026 — UNN">
-        </div>
-      </div>
-      <button type="submit" class="btn btn-gold">Upload Photos</button>
-    </form>
+    </div>
+    <div class="ph-acts">
+      <button class="btn btn-primary" type="button" data-open="galleryDrawer" data-primary-add><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Upload photos</button>
+    </div>
   </div>
 </div>
 
-<!-- Photo Grid -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <h3>All Photos (<%= photos.length %>)</h3>
-    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-      <span class="badge badge-green"><%= photos.filter(p=>p.category==='convention').length %> Convention</span>
-      <span class="badge badge-blue"><%= photos.filter(p=>p.category==='campaign'||p.category==='outreach').length %> Outreach</span>
-      <span class="badge badge-gold"><%= photos.filter(p=>p.category==='campus').length %> Campus</span>
+<%- include('partials/section-folders', { sfNoun: 'photos' }) %>
+<div data-list-scope>
+  <% if (_ph.length) { %>
+  <div class="toolbar">
+    <label class="tsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" data-search-input placeholder="Search photos" aria-label="Search photos"></label>
+    <label class="fpill">Album
+      <select data-filter="album" aria-label="Filter by album"><option value="">All</option><% ALBUMS.forEach(a => { %><option value="<%= a %>"><%= cap(a) %></option><% }) %></select>
+      <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+    </label>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
     </div>
   </div>
-  <div class="admin-card-body">
-    <% if (!photos.length) { %>
-    <div style="text-align:center;padding:3rem;color:var(--text-muted);">
-      <div class="drop-zone-icon" style="margin-bottom:1rem;"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div>
-      <p>No photos yet. Upload some above!</p>
-    </div>
-    <% } else { %>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.8rem;">
-      <% photos.forEach(photo => { %>
-      <div style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--green-light);">
-        <img src="<%= photo.url %>" alt="<%= photo.caption || photo.category %>"
-             style="width:100%;height:100%;object-fit:cover;">
-        <!-- Category badge -->
-        <div style="position:absolute;top:6px;left:6px;">
-          <span class="badge badge-gold" style="font-size:0.58rem;"><%= photo.category %></span>
+  <% } %>
+
+  <% if (_ph.length) { %>
+  <section class="group" data-group>
+    <div class="items" data-items>
+      <% _ph.forEach(p => { %>
+      <article class="card" data-item data-album="<%= p.category %>" data-key="gallery" data-title="<%= p.caption || 'Photo' %>"
+               data-search="<%= p.caption %> <%= p.category %>" style="--tint:var(--t-gallery);--ink2:var(--i-gallery)">
+        <div class="card-img" style="height:170px">
+          <img src="<%= p.url %>" alt="<%= p.caption || cap(p.category) %>" loading="lazy">
         </div>
-        <!-- Delete button -->
-        <form action="/admin/gallery/<%= photo._id %>/delete" method="POST"
-              style="position:absolute;top:4px;right:4px;">
-          <button type="submit"
-                  class="btn btn-sm btn-danger"
-                  data-confirm="Delete this photo?"
-                  style="padding:0.2rem 0.5rem;font-size:0.65rem;border-radius:6px;">✕</button>
-        </form>
-        <% if (photo.caption) { %>
-        <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);color:white;font-size:0.65rem;padding:0.3rem 0.5rem;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;">
-          <%= photo.caption %>
+        <div class="card-body">
+          <div class="menu card-menu">
+            <button class="dots-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options for this photo"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
+            <div class="menu-pop" role="menu">
+              <button type="button" role="menuitem" data-open="photoEditDrawer" data-edit="<%= editData(p) %>"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit caption or album</button>
+              <a href="<%= p.url %>" target="_blank" rel="noopener" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Open full size</a>
+              <hr>
+              <form action="/admin/gallery/<%= p._id %>/delete" method="POST">
+                <button type="submit" class="danger" role="menuitem" data-confirm="Delete this photo?" data-confirm-text="It will be removed from the Gallery straight away."><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+              </form>
+            </div>
+          </div>
+          <div class="card-main">
+            <div class="card-meta"><span class="chip"><%= cap(p.category) %></span></div>
+            <% if (p.caption) { %>
+            <div class="card-title"><%= p.caption %></div>
+            <% } else { %>
+            <div class="card-title muted">No caption</div>
+            <% } %>
+          </div>
+          <div class="card-foot">
+            <button class="btn btn-ghost btn-sm" type="button" data-open="photoEditDrawer" data-edit="<%= editData(p) %>" aria-label="Edit this photo"><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg>Edit</button>
+          </div>
         </div>
-        <% } %>
-      </div>
+      </article>
       <% }) %>
     </div>
-    <% } %>
+  </section>
+  <% } %>
+  <div class="no-match">No photos match. Clear the search or filter.</div>
+
+  <% if (!_ph.length) { %>
+  <div class="empty" style="--tint:var(--t-gallery);--ink2:var(--i-gallery)">
+    <div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></div>
+    <h3>No photos yet</h3>
+    <p>Upload photos from events, outreaches, conventions and campus life.</p>
+    <button class="btn btn-primary" type="button" data-open="galleryDrawer"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Upload photos</button>
   </div>
+  <% } %>
 </div>
+
+<!-- ── Upload drawer (add only) ── -->
+<dialog class="drawer" id="galleryDrawer" aria-labelledby="galleryDrawerTitle" style="--tint:var(--t-gallery);--ink2:var(--i-gallery)">
+  <form class="dw-form" action="/admin/gallery" method="POST" enctype="multipart/form-data">
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>
+      <div>
+        <h2 id="galleryDrawerTitle">Upload photos</h2>
+        <p>Add up to 20 photos at once. They appear in the Gallery straight away.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="field">
+        <label>Photos</label>
+        <div class="dropzone">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <div class="dz-text"><b>Drop up to 20 photos or click to choose</b></div>
+          <div class="dz-sub">JPG, PNG or WebP, up to 5 MB each</div>
+          <input type="file" name="photos" accept="image/*" multiple required aria-label="Choose photos">
+          <div class="preview-grid"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Album</label>
+        <div class="choices">
+          <% ALBUMS.forEach(a => { %>
+          <label class="choice"><input type="radio" name="category" value="<%= a %>" <%= a === 'campus' ? 'checked' : '' %> required><span><%= cap(a) %></span></label>
+          <% }) %>
+        </div>
+      </div>
+      <div class="field">
+        <label for="up-caption">Caption <span class="opt">(optional)</span></label>
+        <input class="input" id="up-caption" type="text" name="caption" placeholder="e.g. Annual Convention 2026, UNN">
+      </div>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit">Upload photos</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── Edit drawer (caption and album only) ── -->
+<dialog class="drawer" id="photoEditDrawer" aria-labelledby="photoEditDrawerTitle" style="--tint:var(--t-gallery);--ink2:var(--i-gallery)">
+  <form class="dw-form" action="/admin/gallery" method="POST" data-edit-form>
+    <div class="dw-h">
+      <span class="ph-icon"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>
+      <div>
+        <h2 id="photoEditDrawerTitle" data-mode-title data-edit="Edit photo">Edit photo</h2>
+        <p>Change the caption or the album this photo is sorted into.</p>
+      </div>
+      <button class="a-icon-btn round" type="button" data-close aria-label="Close"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dw-b">
+      <div class="dz-current" hidden></div>
+      <div class="field">
+        <label for="ph-caption">Caption <span class="opt">(optional)</span></label>
+        <input class="input" id="ph-caption" type="text" name="caption" placeholder="e.g. Annual Convention 2026, UNN">
+      </div>
+      <div class="field">
+        <label>Album</label>
+        <div class="choices">
+          <% ALBUMS.forEach(a => { %>
+          <label class="choice"><input type="radio" name="category" value="<%= a %>" required><span><%= cap(a) %></span></label>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+    <div class="dw-f">
+      <button class="btn btn-danger-soft" type="submit" formnovalidate data-edit-only hidden data-confirm="Delete this photo?" data-confirm-text="It will be removed from the Gallery straight away." aria-label="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" data-mode-submit data-edit="Save changes">Save changes</button>
+    </div>
+  </form>
+</dialog>
 
 <%- include('layout-bottom') %>

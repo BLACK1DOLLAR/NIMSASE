@@ -5,7 +5,7 @@ import Reveal from '../components/Reveal';
 
 const CAMPAIGNS = [
   { icon: '🤱', title: 'Maternal Mortality Prevention', states: 'All 5 SE States', status: 'Ongoing', desc: 'Community education on maternal health, hospital-based outreaches, and awareness campaigns aimed at reducing the high maternal death rates across the Southeast.', color: '#ad1457' },
-  { icon: '🌿', title: 'Climate Change & Environmental Health', states: 'Enugu & Anambra', status: 'Ongoing', desc: 'Campaigns to halt local drivers of climate change — deforestation, poor waste management, and industrial pollution — that worsen respiratory and infectious diseases.', color: '#2e7d32' },
+  { icon: '🌿', title: 'Climate Change & Environmental Health', states: 'Enugu & Anambra', status: 'Ongoing', desc: 'Campaigns to halt local drivers of climate change — deforestation, poor waste management, and industrial pollution — that worsen respiratory and infectious diseases.', color: '#1D5A3C' },
   { icon: '🚺', title: 'Sexual & Reproductive Health Outreach', states: 'Abia & Imo States', status: 'Ongoing', desc: 'Targeting secondary school girls across the Southeast, this outreach promotes early awareness of reproductive rights, cervical cancer screening, and family planning.', color: '#6a1b9a' },
   { icon: '🩺', title: 'Hypertension & Cardiovascular Screening', states: 'Enugu State', status: 'Upcoming', desc: 'Free blood pressure screenings, lifestyle counselling, and education sessions at markets, churches, and community centres across Enugu State.', color: '#c62828' },
   { icon: '🦟', title: 'Malaria Prevention Drive', states: 'Imo & Ebonyi States', status: 'Completed', desc: 'Mass distribution of insecticide-treated mosquito nets, community education on malaria prevention, and free malaria rapid diagnostic tests.', color: '#00695c' },
@@ -37,7 +37,7 @@ export default function Campaigns() {
 
       <section className="section">
         <div className="container">
-          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(201,168,76,0.2)', marginBottom: '4rem' }}>
+          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(146,255,95,0.2)', marginBottom: '4rem' }}>
             <div className="grid-2" style={{ gap: '2rem', alignItems: 'center' }}>
               <div>
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>Flagship Program</div>
@@ -45,7 +45,7 @@ export default function Campaigns() {
                 <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '1rem' }}>Named in honour of <strong style={{ color: 'var(--gold)' }}>Mustapha, Aisha, and Kabiru</strong> — three medical students tragically lost in the 2023 boat mishap.</p>
                 <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="btn btn-gold">Volunteer for Next Edition →</a>
               </div>
-              <div style={{ textAlign: 'center', padding: '1.5rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(201,168,76,0.2)', minWidth: 160 }}>
+              <div style={{ textAlign: 'center', padding: '1.5rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(146,255,95,0.2)', minWidth: 160 }}>
                 <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🕯️</div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--gold)' }}>M·A·K</div>
                 <div style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase' }}>In Memoriam</div>

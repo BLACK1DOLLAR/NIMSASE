@@ -1,43 +1,106 @@
-  </main>
+<%
+  const _bPath = (typeof currentPath !== 'undefined' && currentPath) ? currentPath.split('?')[0] : '';
+  const _bOn = (href) => href === '/admin' ? (_bPath === '/admin' || _bPath === '/admin/') : (_bPath === href || _bPath.startsWith(href + '/'));
+  const _bAdds = [
+    { key: 'events',     label: 'Event',      href: '/admin/events?add=1',       icon: 'calendar' },
+    { key: 'news',       label: 'News post',  href: '/admin/news?add=1',         icon: 'news' },
+    { key: 'bulletins',  label: 'Bulletin',   href: '/admin/bulletin?add=1',     icon: 'book' },
+    { key: 'gallery',    label: 'Photos',     href: '/admin/gallery?add=1',      icon: 'image' },
+    { key: 'executives', label: 'Executive',  href: '/admin/executives?add=1',   icon: 'crown' },
+    { key: 'schools',    label: 'School',     href: '/admin/institutions?add=1', icon: 'school' }
+  ];
+%>
+    </main>
+  </div>
 </div>
 
-<script src="/js/main.js"></script>
-<script>
-// Admin sidebar toggle
-const adminHamburger = document.getElementById('adminHamburger');
-const adminSidebar   = document.getElementById('adminSidebar');
-const adminOverlay   = document.getElementById('adminOverlay');
-const adminClose     = document.getElementById('adminSidebarClose');
+<!-- ── "What are you adding?" (desktop dialog) ── -->
+<dialog class="confirm add-pick" id="addAnything" aria-labelledby="addTitle">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <h2 id="addTitle" style="margin:0">What are you adding?</h2>
+    <button class="a-icon-btn round" type="button" data-close aria-label="Close" style="margin-left:auto"><svg class="ic sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="pick-grid">
+    <% _bAdds.forEach(a => { %>
+    <a href="<%= a.href %>" style="--tint:var(--t-<%= a.key %>);--ink2:var(--i-<%= a.key %>)">
+      <span class="t-ic"><svg class="ic" aria-hidden="true"><use href="#i-<%= a.icon %>"/></svg></span><%= a.label %>
+    </a>
+    <% }) %>
+  </div>
+</dialog>
 
-function openSidebar() {
-  adminSidebar.classList.add('open');
-  adminOverlay.classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
-function closeSidebar() {
-  adminSidebar.classList.remove('open');
-  adminOverlay.classList.remove('active');
-  document.body.style.overflow = '';
-}
+<!-- ── Confirm dialog (used by every [data-confirm]) ── -->
+<dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="tile"><svg class="ic lg" aria-hidden="true"><use href="#i-trash"/></svg></div>
+  <h2 id="confirmTitle">Are you sure?</h2>
+  <p id="confirmText">This cannot be undone.</p>
+  <div class="acts">
+    <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+    <button class="btn btn-danger" type="button" id="confirmOk">Delete</button>
+  </div>
+</dialog>
 
-if (adminHamburger) adminHamburger.addEventListener('click', openSidebar);
-if (adminClose)     adminClose.addEventListener('click', closeSidebar);
-if (adminOverlay)   adminOverlay.addEventListener('click', closeSidebar);
+<!-- ── Mobile: slide-in menu (opened by the hamburger in the top bar) ── -->
+<%
+  const _bNav = [
+    { label: 'Overview',        href: '/admin',                 icon: 'home' },
+    { label: 'Library',         href: '/admin/library',         icon: 'library' },
+    { label: 'Events',          href: '/admin/events',          icon: 'calendar', key: 'events' },
+    { label: 'News',            href: '/admin/news',            icon: 'news',     key: 'news' },
+    { label: 'Bulletins',       href: '/admin/bulletin',        icon: 'book',     key: 'bulletins' },
+    { label: 'Executives',      href: '/admin/executives',      icon: 'crown',    key: 'executives' },
+    { label: 'Gallery',         href: '/admin/gallery',         icon: 'image',    key: 'gallery' },
+    { label: 'Member Schools',  href: '/admin/institutions',    icon: 'school',   key: 'schools' },
+    { label: 'Acknowledgement', href: '/admin/acknowledgement', icon: 'heart',    key: 'acknowledgement' },
+    { label: 'Users',           href: '/admin/users',           icon: 'users',    key: 'users' },
+    { label: 'Settings',        href: '/admin/settings',        icon: 'sliders' }
+  ];
+%>
 
-// Mark active nav item
-function markActive() {
-  document.querySelectorAll('.admin-nav-item').forEach(link => {
-    const u = new URL(link.href, window.location);
-    const on = window.location.pathname === u.pathname && window.location.hash === u.hash;
-    link.classList.toggle('active', on);
-    if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
-  });
-}
-markActive();
-window.addEventListener('hashchange', markActive);
-// Close the mobile drawer after choosing a destination
-document.querySelectorAll('.admin-nav-item').forEach(l => l.addEventListener('click', () => { if (window.innerWidth <= 1024) closeSidebar(); }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && adminSidebar.classList.contains('open')) closeSidebar(); });
-</script>
+<aside class="a-drawer" id="aDrawer" aria-hidden="true" aria-label="Menu">
+  <div class="a-drawer-h">
+    <img src="/logo.jpg" alt="">
+    <div><div class="n">NiMSA SE</div><div class="s">Admin</div></div>
+    <button class="a-drawer-x" type="button" data-drawer-close aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <nav class="a-drawer-nav">
+    <% _bNav.forEach((n, i) => { %>
+    <a href="<%= n.href %>" style="--d:<%= i %>" <%- _bOn(n.href) ? 'aria-current="page"' : '' %>><%= n.label %><% if (n.key && typeof navCounts !== 'undefined' && navCounts && navCounts[n.key] != null) { %><span class="cnt"><%= navCounts[n.key] %></span><% } %></a>
+    <% }) %>
+  </nav>
+  <div class="a-drawer-f" style="--d:<%= _bNav.length %>">
+    <button type="button" class="a-drawer-add" data-sheet-open="sheetAdd"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg>Add something new</button>
+    <a href="/admin/change-password">Change password</a>
+    <a href="/" target="_blank" rel="noopener">View website</a>
+    <a href="/auth/logout" class="danger">Log out</a>
+  </div>
+</aside>
+
+<div class="a-scrim"></div>
+
+<section class="a-sheet" id="sheetAdd" aria-hidden="true" aria-label="Add something new">
+  <div class="grab"></div>
+  <h2>What are you adding?</h2>
+  <p>Pick a folder. A short form opens.</p>
+  <div class="tiles">
+    <% _bAdds.forEach(a => { %>
+    <a href="<%= a.href %>" style="--tint:var(--t-<%= a.key %>);--ink2:var(--i-<%= a.key %>)"><span class="t-ic"><svg class="ic" aria-hidden="true"><use href="#i-<%= a.icon %>"/></svg></span><%= a.label %></a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="a-sheet" id="sheetMe" aria-hidden="true" aria-label="Account">
+  <div class="grab"></div>
+  <h2><%= user ? user.name : 'Admin' %></h2>
+  <p><%= user ? user.email : '' %></p>
+  <div class="sheet-list">
+    <a href="/admin/change-password"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Change password</a>
+    <a href="/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>View website</a>
+    <a href="/auth/logout" class="danger"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>Log out</a>
+  </div>
+</section>
+
+<div class="toasts" aria-live="polite"></div>
+<script src="/js/admin.js"></script>
 </body>
 </html>
