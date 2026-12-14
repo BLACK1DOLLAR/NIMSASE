@@ -9,7 +9,7 @@ const TYPES = ['all', 'Webinar', 'Convention', 'Workshop', 'Campaign'];
 function EventCard({ event, i }) {
   return (
     <Reveal delay={i * 0.05} className="card">
-      <div style={{ height: 165, background: 'linear-gradient(135deg,var(--green-primary),var(--green-deep))', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="dark-panel" style={{ height: 165, background: 'linear-gradient(135deg,var(--green-primary),var(--green-deep))', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {event.image
           ? <img src={event.image} alt={event.title} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           : <svg width="48" height="48" fill="rgba(255,255,255,0.2)" viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>}

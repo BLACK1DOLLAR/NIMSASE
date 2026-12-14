@@ -12,12 +12,12 @@
   --gold-dark:      #2E7D1E;
   --gold-light:     #E4FFD6;
   --gold-subtle:    #EEFFE6;
-  --cream:          #F7F9F7;
+  --cream:          #EEF2EC;   /* page background (cards are white on it) */
   --white:          #ffffff;
   --text-dark:      #0F3B27;
   --text-body:      #234A37;
-  --text-muted:     #5C7467;
-  --border:         #DDE5DF;
+  --text-muted:     #506659;
+  --border:         #CBD7CE;
   --border-gold:    rgba(146,255,95,0.45);
 
   /* Role tokens — these flip in dark mode. The brand tokens above (--green-deep,
@@ -27,9 +27,19 @@
   --heading:        var(--green-deep);
   --link:           var(--green-primary);
   --gold-text:      var(--gold-dark);
-  --badge-blue-bg: #BFF2F0;   --badge-blue-fg: #0E5552;
-  --badge-purple-bg: #CFF1D2; --badge-purple-fg: #0F3B27;
-  --badge-orange-bg: #FFE3D8; --badge-orange-fg: #B3401A;
+  /* Light mode: solid, dark badges; dark mode: bright badges with dark text */
+  --badge-blue-bg: #0E5552;   --badge-blue-fg: #DDFBF8;
+  --badge-purple-bg: #0F3B27; --badge-purple-fg: #92FF5F;
+  --badge-orange-bg: #B3401A; --badge-orange-fg: #FFF1EA;
+  --badge-gold-bg: #0F3B27;   --badge-gold-fg: #92FF5F;
+
+  /* Accent fill (lime buttons, lime blocks): dark green in light mode so it stands out
+     on light surfaces, lime in dark mode. .dark-panel and the footer reset it to lime. */
+  --accent-fill:    #0F3B27;
+  --accent-on:      #F7F9F7;
+  --accent-dot:     #92FF5F;
+  --accent-dot-on:  #0F3B27;
+  --label-warm:     #B23C0C;   /* orange section labels */
   color-scheme: light;
 
   /* Hero and nav follow the theme (no fixed green block). Light: soft off-white with
@@ -42,12 +52,12 @@
   --hero-accent-hi: #92FF5F;   /* highlighter under "region." */
   --hero-card:      rgba(15,59,39,0.05);
   --hero-card-line: rgba(15,59,39,0.14);
-  --hero-strip:     rgba(15,59,39,0.30);
+  --hero-strip:     rgba(15,59,39,0.55);
   --hero-glow:      rgba(146,255,95,0.22);
 
   --nav-ink:        rgba(15,59,39,0.82);
   --nav-ink-strong: #0A2B1C;
-  --nav-sub:        rgba(15,59,39,0.55);
+  --nav-sub:        rgba(15,59,39,0.74);
   --nav-accent:     #1F7A4D;
   --nav-accent-line:rgba(31,122,77,0.38);
   --nav-accent-bg:  rgba(31,122,77,0.10);
@@ -99,7 +109,7 @@
   --hero-accent-hi: transparent;
   --hero-card:      rgba(247,249,247,0.07);
   --hero-card-line: rgba(247,249,247,0.16);
-  --hero-strip:     rgba(242,245,241,0.30);
+  --hero-strip:     rgba(242,245,241,0.48);
   --hero-glow:      rgba(146,255,95,0.12);
 
   --nav-ink:        rgba(247,249,247,0.86);
@@ -126,14 +136,20 @@
   --text-dark:      #F7F9F7;
   --text-body:      #D3E2D8;
   --text-muted:     #A9C7B6;
-  --border:         #1F5640;
   --border-gold:    rgba(146,255,95,0.35);
   --heading:        #F7F9F7;
   --link:           #92FF5F;
   --gold-text:      #92FF5F;
-  --badge-blue-bg: #11403E;   --badge-blue-fg: #BFF2F0;
-  --badge-purple-bg: #154A32; --badge-purple-fg: #CFF1D2;
-  --badge-orange-bg: #4A2214; --badge-orange-fg: #FFB59B;
+  --badge-blue-bg: #BFF2F0;   --badge-blue-fg: #0B3F3D;
+  --badge-purple-bg: #92FF5F; --badge-purple-fg: #0F3B27;
+  --badge-orange-bg: #FFB59B; --badge-orange-fg: #4A1A08;
+  --badge-gold-bg: #92FF5F;   --badge-gold-fg: #0F3B27;
+  --accent-fill:    #92FF5F;
+  --accent-on:      #0F3B27;
+  --accent-dot:     #0F3B27;
+  --accent-dot-on:  #92FF5F;
+  --label-warm:     #FF8A5B;
+  --border:         #2A6B4F;
   --shadow-xs:  0 1px 4px rgba(0,0,0,0.35);
   --shadow-sm:  0 2px 12px rgba(0,0,0,0.4);
   --shadow-md:  0 6px 24px rgba(0,0,0,0.45);
@@ -151,3 +167,9 @@
    so the default cross-fade between old and new snapshots is turned off. */
 .vt-theme::view-transition-old(root),
 .vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Fixed dark-green panels keep lime accents in both themes */
+.dark-panel, .site-footer, .m-drawer {
+  --accent-fill: #92FF5F; --accent-on: #0F3B27; --accent-dot: #0F3B27; --accent-dot-on: #92FF5F;
+  --badge-gold-bg: #92FF5F; --badge-gold-fg: #0F3B27;
+}

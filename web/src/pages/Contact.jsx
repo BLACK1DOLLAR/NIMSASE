@@ -1,12 +1,21 @@
 import { Helmet } from 'react-helmet-async';
-import { Mail, MessageCircle, Send } from 'lucide-react';
+import { Mail, Send, ArrowUpRight, MonitorSmartphone } from 'lucide-react';
+import BrandIcon from '../components/BrandIcon';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
 import { ActionForm, ActionButton } from '../components/ActionForm';
 
+const SOCIALS = [
+  { key: 'facebook', icon: 'facebook', label: 'Facebook', setting: 'facebook' },
+  { key: 'instagram', icon: 'instagram', label: 'Instagram', setting: 'instagram' },
+  { key: 'x', icon: 'x', label: 'X', setting: 'twitter' },
+  { key: 'snapchat', icon: 'snapchat', label: 'Snapchat', setting: 'snapchat' },
+];
+
 export default function Contact() {
   const data = useLiveData('/contact');
   const settings = data?.settings || {};
+  const email = settings.email || 'nimsa.se@gmail.com';
 
   return (
     <>
@@ -59,33 +68,39 @@ export default function Contact() {
 
             <Reveal delay={0.15}>
               <h2 style={{ marginBottom: '1.5rem' }}>Direct Contact</h2>
-              <div style={{ display: 'flex', gap: '1rem', padding: '1.2rem', background: 'var(--green-pale)', marginBottom: '1rem', border: '1px solid var(--border)' }}>
-                <div style={{ width: 44, height: 44, background: 'var(--green-primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Mail size={20} strokeWidth={1.75} aria-hidden="true" /></div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Official Email</div>
-                  <a href={`mailto:${settings.email || 'nimsa.se@gmail.com'}`}>{settings.email || 'nimsa.se@gmail.com'}</a>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '1rem', padding: '1.2rem', background: 'var(--green-pale)', marginBottom: '1rem', border: '1px solid var(--border)' }}>
-                <div style={{ width: 44, height: 44, background: '#25D366', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" /></div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>WhatsApp</div>
-                  <a href={`https://wa.me/${settings.whatsappNumber || ''}`} target="_blank" rel="noopener" style={{ color: '#25D366' }}>Chat with us on WhatsApp →</a>
-                </div>
+              <a className="contact-row" href={`mailto:${email}`}>
+                <span className="contact-ic contact-ic--mail"><Mail size={22} strokeWidth={1.9} aria-hidden="true" /></span>
+                <span className="contact-txt">
+                  <span className="contact-label">Official email</span>
+                  <span className="contact-value">{email}</span>
+                </span>
+                <ArrowUpRight className="contact-go" size={18} strokeWidth={2} aria-hidden="true" />
+              </a>
+              <a className="contact-row" href={`https://wa.me/${settings.whatsappNumber || ''}`} target="_blank" rel="noopener">
+                <span className="contact-ic contact-ic--wa"><BrandIcon name="whatsapp" size={22} /></span>
+                <span className="contact-txt">
+                  <span className="contact-label">WhatsApp</span>
+                  <span className="contact-value contact-value--wa">Chat with us on WhatsApp</span>
+                </span>
+                <ArrowUpRight className="contact-go" size={18} strokeWidth={2} aria-hidden="true" />
+              </a>
+
+              <h3 className="contact-sub">Follow us</h3>
+              <div className="contact-social">
+                {SOCIALS.map(sc => (
+                  <a key={sc.key} href={settings[sc.setting] || '#'} target="_blank" rel="noopener" className={`social-btn social-btn--${sc.key}`}>
+                    <BrandIcon name={sc.icon} size={18} />{sc.label}
+                  </a>
+                ))}
               </div>
 
-              <h3 style={{ margin: '2rem 0 1rem', fontSize: '1rem' }}>Follow Us</h3>
-              <div style={{ display: 'flex', gap: '0.8rem', flexWrap: 'wrap' }}>
-                <a href={settings.facebook || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: '#1877f2', color: 'white' }}>Facebook</a>
-                <a href={settings.instagram || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: 'linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)', color: 'white' }}>Instagram</a>
-                <a href={settings.twitter || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: '#000', color: 'white', borderColor: 'rgba(255,255,255,0.25)' }}>X / Twitter</a>
-                <a href={settings.snapchat || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: '#FFFC00', color: 'black' }}>Snapchat</a>
-              </div>
-
-              <div style={{ background: 'var(--green-pale)', padding: '1.5rem', marginTop: '2rem', border: '1px solid var(--border)' }}>
-                <h4 style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>ICT Directorate</h4>
-                <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>For technical issues, website feedback, or digital partnership enquiries, contact the ICT Directorate directly.</p>
-                <a href="mailto:ict@nimsase.org" style={{ fontSize: '0.83rem', fontWeight: 600, display: 'block', marginTop: '0.6rem' }}>ict@nimsase.org →</a>
+              <div className="contact-ict">
+                <span className="contact-ic contact-ic--ict"><MonitorSmartphone size={22} strokeWidth={1.9} aria-hidden="true" /></span>
+                <div>
+                  <h4>ICT Directorate</h4>
+                  <p>For technical issues, website feedback, or digital partnership enquiries, contact the ICT Directorate directly.</p>
+                  <a href="mailto:ict@nimsase.org" className="contact-ict-link"><Mail size={16} strokeWidth={2} aria-hidden="true" />ict@nimsase.org</a>
+                </div>
               </div>
             </Reveal>
           </div>

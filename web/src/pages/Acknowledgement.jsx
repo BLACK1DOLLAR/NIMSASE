@@ -29,7 +29,7 @@ export default function Acknowledgement() {
               <div className="gold-line" />
             </Reveal>
             <div className="grid-2" style={{ gap: '3rem', alignItems: 'center' }}>
-              <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2.5rem', textAlign: 'center', minHeight: 380, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Reveal className="dark-panel" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2.5rem', textAlign: 'center', minHeight: 380, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ color: 'white' }}>
                   {settings.ictDirectorPhoto
                     ? <img src={settings.ictDirectorPhoto} alt={settings.ictDirectorName} width="170" height="170" style={{ borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--gold)', margin: '0 auto 1.2rem' }} />

@@ -22,7 +22,7 @@ export default function News() {
         <div className="container">
           {featured && (
             <Reveal className="grid-2" style={{ gap: '2rem', marginBottom: '4rem' }}>
-              <div style={{ borderRadius: 0, height: 340, background: 'linear-gradient(135deg,var(--green-primary),var(--green-deep))', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center' }}>
+              <div className="dark-panel" style={{ borderRadius: 0, height: 340, background: 'linear-gradient(135deg,var(--green-primary),var(--green-deep))', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center' }}>
                 <div style={{ color: 'white' }}>
                   <span className="badge badge-gold">{featured.category}</span>
                   <h2 style={{ color: 'white', fontSize: '1.6rem', margin: '1rem 0' }}>{featured.title}</h2>
@@ -46,7 +46,7 @@ export default function News() {
               <div className="grid-3">
                 {rest.map((item, i) => (
                   <Reveal key={item._id} delay={i * 0.06} className="card">
-                    <div style={{ height: 140, background: 'linear-gradient(135deg,var(--green-primary),var(--green-deep))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="dark-panel" style={{ height: 140, background: 'linear-gradient(135deg,var(--green-primary),var(--green-deep))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {item.image
                         ? <img src={item.image} alt={item.title} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         : <span className="badge badge-gold">{item.category}</span>}

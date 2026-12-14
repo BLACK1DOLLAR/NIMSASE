@@ -49,7 +49,7 @@ export default function About() {
                 The <strong>NiMSA South East Region</strong> is one of six geopolitical regional branches, governed by the <strong>Regional Coordinator (RC)</strong> — who serves as a bridge between the National Executive Council and the {schoolCount} Medical Student Associations (MSAs) across Abia, Anambra, Ebonyi, Enugu, and Imo states.
               </p>
             </Reveal>
-            <Reveal delay={0.15} style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2.5rem', textAlign: 'center', color: 'white' }}>
+            <Reveal className="dark-panel" delay={0.15} style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2.5rem', textAlign: 'center', color: 'white' }}>
               <img src="/logo.jpg" alt="NiMSA SE" width="100" height="100" style={{ borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--gold)', margin: '0 auto 1rem' }} />
               <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '1.1rem' }}>"Ever Solid Region"</div>
               <div style={{ width: 40, height: 1, background: 'var(--gold)', margin: '0.8rem auto' }} />
@@ -91,7 +91,7 @@ export default function About() {
 
       <section className="section">
         <div className="container">
-          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(146,255,95,0.2)' }}>
+          <Reveal className="dark-panel" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(146,255,95,0.2)' }}>
             <div style={{ maxWidth: 680 }}>
               <div className="eyebrow" style={{ color: 'var(--gold)' }}>In Memoriam</div>
               <h2 style={{ color: 'white', margin: '1rem 0' }}>The MAK NiMSA Health Week</h2>
@@ -121,7 +121,7 @@ export default function About() {
           <div className="grid-3">
             {institutions.map((s, i) => (
               <Reveal key={s._id} delay={i * 0.03} className="card">
-                <div style={{ height: 70, background: 'linear-gradient(135deg,var(--green-deep),var(--green-primary))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.2rem' }}>
+                <div className="dark-panel" style={{ height: 70, background: 'linear-gradient(135deg,var(--green-deep),var(--green-primary))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.2rem' }}>
                   <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 700, color: 'var(--gold)' }}>{s.acronym}</div>
                   <span className={`badge ${TYPE_BADGE[s.type] || 'badge-green'}`}>{s.type}</span>
                 </div>
@@ -138,7 +138,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section" style={{ background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', textAlign: 'center' }}>
+      <section className="section dark-panel" style={{ background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', textAlign: 'center' }}>
         <div className="container">
           <Reveal>
             <h2 style={{ color: 'white', marginBottom: '1rem' }}>Join the Ever Solid Region</h2>

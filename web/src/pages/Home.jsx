@@ -54,7 +54,7 @@ export default function Home() {
       </Helmet>
 
       {/* HERO */}
-      <ZoomHero images={heroImages} className="zoom-hero home-hero">
+      <ZoomHero images={heroImages} className={`zoom-hero home-hero${heroImages.length ? ' has-photo' : ''}`}>
         <div className="hh-grid">
           <div className="hh-main">
             <Reveal as="div" className="hh-kicker">NiMSA South East Region</Reveal>

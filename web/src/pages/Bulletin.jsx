@@ -27,7 +27,7 @@ export default function Bulletin() {
       <section className="section">
         <div className="container">
           {featured && (
-            <Reveal className="grid-2" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),#154A32 60%,#0F3B27)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(146,255,95,0.25)', marginBottom: '4rem' }}>
+            <Reveal className="grid-2 dark-panel" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),#154A32 60%,#0F3B27)', padding: '3rem', gap: '3rem', alignItems: 'center', border: '1px solid rgba(146,255,95,0.25)', marginBottom: '4rem' }}>
               <div>
                 <span className="badge badge-gold">{featured.issue} — Latest Issue</span>
                 <h2 style={{ color: 'white', margin: '1rem 0 0.8rem' }}>{featured.title}</h2>
@@ -64,7 +64,7 @@ export default function Bulletin() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: '1.2rem' }}>
                 {filtered.map((b, i) => (
                   <Reveal key={b._id} delay={i * 0.04} className="card">
-                    <div style={{ height: 200, background: 'linear-gradient(160deg,var(--green-primary),var(--green-deep))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="dark-panel" style={{ height: 200, background: 'linear-gradient(160deg,var(--green-primary),var(--green-deep))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {b.coverImage
                         ? <img src={b.coverImage} alt={b.title} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         : <div style={{ textAlign: 'center', color: 'white' }}>

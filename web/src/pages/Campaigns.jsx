@@ -38,7 +38,7 @@ export default function Campaigns() {
 
       <section className="section">
         <div className="container">
-          <Reveal style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(146,255,95,0.2)', marginBottom: '4rem' }}>
+          <Reveal className="dark-panel" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(140deg,var(--green-deep),var(--green-primary))', padding: '3rem', color: 'white', border: '1px solid rgba(146,255,95,0.2)', marginBottom: '4rem' }}>
             <div className="grid-2" style={{ gap: '2rem', alignItems: 'center' }}>
               <div>
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>Flagship Program</div>

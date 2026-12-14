@@ -10,7 +10,7 @@ export default function Resources() {
   const settings = data?.settings || {};
 
   const resources = [
-    { icon: FileText, title: 'Past Questions', desc: 'Curated past exam questions from all member schools — organised by year, course, and level.', count: '200+ files', link: settings.resPastQuestions || '#', color: 'var(--green-light)', iconColor: '#0F3B27' },
+    { icon: FileText, title: 'Past Questions', desc: 'Curated past exam questions from all member schools — organised by year, course, and level.', count: '200+ files', link: settings.resPastQuestions || '#', color: '#CFF1D2', iconColor: '#0F3B27' },
     { icon: Stethoscope, title: 'Clinical Guides', desc: 'Step-by-step clinical examination guides, OSCE prep materials, and bedside manuals for clinical-year students.', count: '45+ guides', link: settings.resClinicalGuides || '#', color: '#BFF2F0', iconColor: '#0E5552' },
     { icon: Plane, title: 'IFMSA Exchange', desc: 'Everything you need to apply for international medical exchanges — documents, deadlines, past participants\' experiences.', count: '12 resources', link: settings.resIFMSA || '#', color: '#FFE3D8', iconColor: '#B3401A' },
     { icon: GraduationCap, title: 'Scholarships', desc: 'Locally and internationally available scholarships for medical students.', count: '30+ listings', link: settings.resScholarships || '#', color: '#CFF1D2', iconColor: '#0F3B27' },
@@ -37,7 +37,7 @@ export default function Resources() {
               return (
                 <Reveal key={r.title} delay={i * 0.06} style={{ height: '100%' }}>
                   <a href={r.link} target="_blank" rel="noopener" className="card" style={{ padding: '2rem', textAlign: 'center', display: 'block', height: '100%', boxSizing: 'border-box' }}>
-                    <div className="resource-tile" style={{ '--tile': r.color, width: 64, height: 64, color: r.iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+                    <div className="resource-tile" style={{ '--tile': r.color, '--tile-ink': r.iconColor, width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
                       <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
                     </div>
                     <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>{r.title}</h3>
