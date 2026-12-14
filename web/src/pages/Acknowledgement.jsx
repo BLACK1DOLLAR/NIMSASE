@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
+import { CalendarDays } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
-import AdminNotice from '../components/AdminNotice';
 
 export default function Acknowledgement() {
   const data = useLiveData('/acknowledgement');
@@ -36,7 +36,7 @@ export default function Acknowledgement() {
                     : <div style={{ width: 170, height: 170, borderRadius: '50%', border: '3px solid var(--gold)', background: 'var(--green-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontSize: '3.4rem', color: 'var(--link)', margin: '0 auto 1.2rem' }}>{settings.ictDirectorName.charAt(0)}</div>}
                   <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', fontWeight: 700, color: 'var(--gold)' }}>{settings.ictDirectorName}</div>
                   <div style={{ fontSize: '0.82rem', opacity: 0.7, textTransform: 'uppercase', marginTop: '0.3rem' }}>Director of ICT</div>
-                  {settings.ictDirectorYear && <div style={{ marginTop: '0.7rem' }}><span className="badge badge-gold">📅 {settings.ictDirectorYear}</span></div>}
+                  {settings.ictDirectorYear && <div style={{ marginTop: '0.7rem' }}><span className="badge badge-gold" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><CalendarDays size={12} strokeWidth={1.75} aria-hidden="true" />{settings.ictDirectorYear}</span></div>}
                 </div>
               </Reveal>
               <Reveal delay={0.15}>
@@ -96,10 +96,6 @@ export default function Acknowledgement() {
           </div>
         </section>
       )}
-
-      <div className="container">
-        <AdminNotice href="/admin/acknowledgement">Manage acknowledgement — update the ICT Director and add, edit or remove collaborators.</AdminNotice>
-      </div>
     </>
   );
 }

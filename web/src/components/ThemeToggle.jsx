@@ -10,6 +10,29 @@ function applyTheme(theme, persist) {
   if (persist) { try { localStorage.setItem('theme', theme); } catch { /* private mode */ } }
 }
 
+// Same as the admin toggle: the new theme spreads out as a circle from the button.
+// Falls back to the plain cross-fade where View Transitions or motion aren't available.
+function switchWithReveal(theme, button) {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce || !button) { applyTheme(theme, true); return; }
+  const r = button.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add('vt-theme');
+  const t = document.startViewTransition(() => {
+    root.setAttribute('data-theme', theme);
+    try { localStorage.setItem('theme', theme); } catch { /* private mode */ }
+  });
+  t.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' },
+    );
+  }).catch(() => {});
+  t.finished.finally(() => root.classList.remove('vt-theme'));
+}
+
 /** Light/dark switch. The initial theme is set before paint by the script in index.html. */
 export default function ThemeToggle() {
   // null until mounted: the prerendered HTML can't know the visitor's theme
@@ -37,7 +60,7 @@ export default function ThemeToggle() {
       className="theme-toggle"
       aria-label={theme ? `Switch to ${next} mode` : 'Toggle colour theme'}
       title={theme ? `Switch to ${next} mode` : undefined}
-      onClick={() => applyTheme(next, true)}
+      onClick={(e) => switchWithReveal(next, e.currentTarget)}
     >
       {theme === 'dark' ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

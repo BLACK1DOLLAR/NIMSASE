@@ -25,9 +25,9 @@ export default function App() {
       <ScrollManager />
       <Nav session={session} />
       <main>
-        <Outlet context={{ settings }} />
+        <Outlet context={{ settings, institutions }} />
       </main>
-      <Footer settings={settings} session={session} institutions={institutions} />
+      <Footer settings={settings} session={session} />
       <WhatsAppFab number={settings.whatsappNumber} />
     </HelmetProvider>
   );

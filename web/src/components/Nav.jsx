@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
+import { ArrowUpRight, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 
 const LINKS = [
@@ -17,11 +18,19 @@ const LINKS = [
   { to: '/contact', label: 'Contact' },
 ];
 
+// Desktop shows five main links in the pill; the rest sit under "More".
+const MAIN = ['/about', '/leadership', '/events', '/news', '/gallery'];
+const MORE = LINKS.filter(l => l.to !== '/' && !MAIN.includes(l.to));
+
 export default function Nav({ session }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const { pathname } = useLocation();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef(null);
+  const { pathname: rawPath } = useLocation();
+  // Pre-rendered pages are served with a trailing slash (/leadership/), so compare without it.
+  const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -32,67 +41,108 @@ export default function Nav({ session }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setMoreOpen(false); }, [pathname]);
 
-  // Lock background scroll while the mobile menu is open (also stops Lenis from
-  // continuing to smooth-scroll the page underneath the overlay).
   useEffect(() => {
-    if (open) {
-      const prev = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => { document.body.style.overflow = prev; };
-    }
+    if (!moreOpen) return;
+    const onDown = e => { if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false); };
+    const onKey = e => { if (e.key === 'Escape') setMoreOpen(false); };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [moreOpen]);
+
+  const moreActive = MORE.some(l => l.to === pathname);
+
+  const burgerRef = useRef(null);
+  const closeRef = useRef(null);
+  const drawerRef = useRef(null);
+  const swipe = useRef({ x0: null, dx: 0 });
+
+  // While the drawer is open: lock page scroll (also stops Lenis smooth-scrolling the
+  // page underneath), close on Escape, and move focus into the drawer and back out.
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const t = setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 60);
+    const burger = burgerRef.current;
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+      clearTimeout(t);
+      burger?.focus({ preventScroll: true });
+    };
   }, [open]);
 
+  // Swipe the drawer left to close it, like the admin menu.
+  const onTouchStart = e => { swipe.current = { x0: e.touches[0].clientX, dx: 0 }; drawerRef.current.style.transition = 'none'; };
+  const onTouchMove = e => {
+    const sw = swipe.current; if (sw.x0 == null) return;
+    sw.dx = Math.min(0, e.touches[0].clientX - sw.x0);
+    drawerRef.current.style.transform = `translateX(${sw.dx}px)`;
+  };
+  const onTouchEnd = () => {
+    const sw = swipe.current; if (sw.x0 == null) return;
+    drawerRef.current.style.transition = ''; drawerRef.current.style.transform = '';
+    if (sw.dx < -70) setOpen(false);
+    swipe.current = { x0: null, dx: 0 };
+  };
+
+  const dot = <span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={2} /></span>;
+
   const menu = (
-    <div className="mobile-menu">
-      <div className="mobile-menu-top">
-        <Link to="/" className="nav-logo">
-          <img src="/logo.jpg" alt="NiMSA South East Region" width="40" height="40" />
-          <span className="nav-logo-text">
-            <span className="nav-logo-name">NiMSA</span>
-            <span className="nav-logo-sub">South East Region</span>
-          </span>
-        </Link>
-        <div className="mobile-menu-controls">
-          <ThemeToggle />
-          <button className="nav-hamburger open" aria-label="Close menu" onClick={() => setOpen(false)}>
-            <span style={{ transform: 'rotate(45deg) translate(4px,4px)' }} />
-            <span style={{ opacity: 0 }} />
-            <span style={{ transform: 'rotate(-45deg) translate(4px,-4px)' }} />
+    <>
+      <div className={`m-scrim${open ? ' open' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
+      <aside
+        ref={drawerRef}
+        id="site-drawer"
+        className={`m-drawer${open ? ' open' : ''}`}
+        aria-label="Menu"
+        aria-hidden={!open}
+        inert={!open}
+        onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
+      >
+        <div className="m-drawer-h">
+          <img src="/logo.jpg" alt="" width="40" height="40" />
+          <div><div className="n">NiMSA SE</div><div className="s">South East Region</div></div>
+          <button ref={closeRef} type="button" className="m-drawer-x" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-      </div>
-      <div className="mobile-menu-body">
         {session?.user && (
-          <div className="mobile-menu-user">
+          <div className="m-drawer-user" style={{ '--d': 0 }}>
             <div className="mobile-menu-avatar">{session.user.name?.charAt(0)}</div>
-            <div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'white' }}>{session.user.name}</div>
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)' }}>{session.user.email}</div>
+            <div className="m-who">
+              <div className="nm">{session.user.name}</div>
+              <div className="em">{session.user.email}</div>
             </div>
-            {session.isAdmin && <span className="admin-badge" style={{ marginLeft: 'auto' }}>Admin</span>}
+            {session.isAdmin && <span className="admin-badge">Admin</span>}
           </div>
         )}
-        {LINKS.map(l => (
-          <Link key={l.to} to={l.to} className={pathname === l.to ? 'active' : ''}>{l.label}</Link>
-        ))}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginTop: '1.2rem', paddingTop: '1.2rem', borderTop: '1px solid rgba(146,255,95,0.2)' }}>
+        <nav className="m-drawer-nav">
+          {LINKS.map((l, i) => (
+            <Link key={l.to} to={l.to} style={{ '--d': i + 1 }} aria-current={pathname === l.to ? 'page' : undefined}>{l.label}</Link>
+          ))}
+        </nav>
+        <div className="m-drawer-f" style={{ '--d': LINKS.length + 1 }}>
           {session?.user ? (
             <>
-              {session.isAdmin && <a href="/admin" className="btn btn-gold" style={{ justifyContent: 'center' }}>Admin Dashboard</a>}
-              <a href="/auth/change-password" className="btn btn-outline" style={{ justifyContent: 'center' }}>Change Password</a>
-              <a href="/auth/logout" className="btn btn-outline" style={{ justifyContent: 'center' }}>Logout</a>
+              {session.isAdmin && <a href="/admin" className="pill-btn pill-btn--lime pill-btn--block">Admin dashboard{dot}</a>}
+              <a href="/auth/change-password" className="m-drawer-link">Change password</a>
+              <a href="/auth/logout" className="m-drawer-link danger">Log out</a>
             </>
           ) : (
             <>
-              <a href="/auth/login" className="btn btn-outline" style={{ justifyContent: 'center' }}>Login</a>
-              <Link to="/join" className="btn btn-gold" style={{ justifyContent: 'center' }}>Join NiMSA SE</Link>
+              <Link to="/join" className="pill-btn pill-btn--lime pill-btn--block">Join NiMSA SE{dot}</Link>
+              <a href="/auth/login" className="m-drawer-link">Member log in</a>
             </>
           )}
         </div>
-      </div>
-    </div>
+      </aside>
+    </>
   );
 
   return (
@@ -106,9 +156,20 @@ export default function Nav({ session }) {
           </span>
         </Link>
         <ul className="nav-links">
-          {LINKS.map(l => (
+          {LINKS.filter(l => MAIN.includes(l.to)).map(l => (
             <li key={l.to}><Link to={l.to} className={pathname === l.to ? 'active' : ''}>{l.label}</Link></li>
           ))}
+          <li className="nav-more" ref={moreRef}>
+            <button type="button" className={moreActive ? 'active' : ''} aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen(o => !o)}>
+              More
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            {moreOpen && (
+              <div className="nav-more-menu">
+                {MORE.map(l => <Link key={l.to} to={l.to} className={pathname === l.to ? 'active' : ''}>{l.label === 'Bulletin' ? 'The Pulse (bulletin)' : l.label}</Link>)}
+              </div>
+            )}
+          </li>
         </ul>
         <div className="nav-actions">
           {session?.user ? (
@@ -118,26 +179,26 @@ export default function Nav({ session }) {
                 {session.user.name?.split(' ')[0]}
                 {session.isAdmin && <span className="admin-badge">Admin</span>}
               </span>
-              {session.isAdmin && <a href="/admin" className="btn btn-outline-gold btn-sm">Dashboard</a>}
-              <a href="/auth/logout" className="btn btn-outline btn-sm">Logout</a>
+              {session.isAdmin && <a href="/admin" className="pill-btn pill-btn--sm pill-btn--plain pill-btn--lime">Dashboard</a>}
+              <a href="/auth/logout" className="pill-btn pill-btn--sm pill-btn--plain pill-btn--outline pill-btn--on-dark">Logout</a>
+              <button type="button" className="nav-avatar" aria-label="Account and menu" aria-controls="site-drawer" onClick={() => setOpen(true)}>{session.user.name?.charAt(0)}</button>
             </>
           ) : (
             <>
-              <a href="/auth/login" className="btn btn-outline btn-sm">Login</a>
-              <Link to="/join" className="btn btn-gold btn-sm">Join Us</Link>
+              <a href="/auth/login" className="nav-login">Log in</a>
+              <Link to="/join" className="pill-btn pill-btn--lime pill-btn--sm">Join<span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={14} strokeWidth={2} /></span></Link>
             </>
           )}
         </div>
         <ThemeToggle />
-        <button className={`nav-hamburger${open ? ' open' : ''}`} aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-          <span style={open ? { transform: 'rotate(45deg) translate(4px,4px)' } : undefined} />
-          <span style={open ? { opacity: 0 } : undefined} />
-          <span style={open ? { transform: 'rotate(-45deg) translate(4px,-4px)' } : undefined} />
+        <button ref={burgerRef} type="button" className={`nav-hamburger${open ? ' open' : ''}`} aria-label={open ? 'Close menu' : 'Open menu'} aria-controls="site-drawer" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+          <span /><span /><span />
         </button>
       </div>
       {/* Rendered via portal directly on <body> so it can never be affected by the
-          nav's own backdrop-filter/stacking context or get clipped by an ancestor. */}
-      {mounted && open && createPortal(menu, document.body)}
+          nav's own backdrop-filter/stacking context or get clipped by an ancestor.
+          It stays mounted so it can slide in and out. */}
+      {mounted && createPortal(menu, document.body)}
     </nav>
   );
 }

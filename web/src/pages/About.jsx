@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { Megaphone, HeartPulse, BookOpen, Globe, Trophy, Stethoscope, ArrowUpRight } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
 import Magnetic from '../components/Magnetic';
 
 const FUNCTIONS = [
-  { icon: '🗣️', title: 'Representation & Advocacy', desc: 'We speak on behalf of Southeast medical students at National Executive Council (NEC) meetings — addressing welfare, academic concerns, and policies.' },
-  { icon: '🏥', title: 'MAK Health Week & Outreach', desc: 'We organise the MAK NiMSA Health Week — named in honour of Mustapha, Aisha, and Kabiru, three medical students lost in a 2023 boat mishap.' },
-  { icon: '📚', title: 'Academic & Professional Development', desc: 'Regional conventions, debate tournaments, quiz competitions, webinars, and workshops prepare students for clinical excellence and public leadership.' },
-  { icon: '🌐', title: 'IFMSA Exchange Programmes', desc: "As part of NiMSA's IFMSA membership, Southeast students access international clinical and research exchange programmes across Europe, Asia, and the Americas." },
-  { icon: '🏆', title: 'Regional Convention & Awards', desc: 'The annual South East Regional Convention features academic competitions, the "Face of NiMSA SE" title, leadership elections, and networking across all member schools.' },
-  { icon: '⚕️', title: 'Social & Health Advocacy', desc: 'Key campaigns include maternal mortality prevention, climate change awareness, sexual and reproductive health outreach, and the "Medicine and Politics" mentorship programme.' },
+  { icon: Megaphone, title: 'Representation & Advocacy', desc: 'We speak on behalf of Southeast medical students at National Executive Council (NEC) meetings — addressing welfare, academic concerns, and policies.' },
+  { icon: HeartPulse, title: 'MAK Health Week & Outreach', desc: 'We organise the MAK NiMSA Health Week — named in honour of Mustapha, Aisha, and Kabiru, three medical students lost in a 2023 boat mishap.' },
+  { icon: BookOpen, title: 'Academic & Professional Development', desc: 'Regional conventions, debate tournaments, quiz competitions, webinars, and workshops prepare students for clinical excellence and public leadership.' },
+  { icon: Globe, title: 'IFMSA Exchange Programmes', desc: "As part of NiMSA's IFMSA membership, Southeast students access international clinical and research exchange programmes across Europe, Asia, and the Americas." },
+  { icon: Trophy, title: 'Regional Convention & Awards', desc: 'The annual South East Regional Convention features academic competitions, the "Face of NiMSA SE" title, leadership elections, and networking across all member schools.' },
+  { icon: Stethoscope, title: 'Social & Health Advocacy', desc: 'Key campaigns include maternal mortality prevention, climate change awareness, sexual and reproductive health outreach, and the "Medicine and Politics" mentorship programme.' },
 ];
 
 const TYPE_BADGE = { Federal: 'badge-blue', Private: 'badge-purple', State: 'badge-green' };
@@ -47,9 +48,6 @@ export default function About() {
               <p style={{ marginBottom: '1.5rem', color: 'var(--text-muted)' }}>
                 The <strong>NiMSA South East Region</strong> is one of six geopolitical regional branches, governed by the <strong>Regional Coordinator (RC)</strong> — who serves as a bridge between the National Executive Council and the {schoolCount} Medical Student Associations (MSAs) across Abia, Anambra, Ebonyi, Enugu, and Imo states.
               </p>
-              <div className="info-box">
-                <p><strong>Terminology Note:</strong> We are a <em>Region</em>, not a zone. Our governance is led by the <em>Regional Coordinator</em> — not a "president." The RC coordinates and governs the region through the <strong>Regional Executive Council (REC)</strong>.</p>
-              </div>
             </Reveal>
             <Reveal delay={0.15} style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden', background: 'linear-gradient(155deg,var(--green-deep),var(--green-primary))', padding: '2.5rem', textAlign: 'center', color: 'white' }}>
               <img src="/logo.jpg" alt="NiMSA SE" width="100" height="100" style={{ borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--gold)', margin: '0 auto 1rem' }} />
@@ -77,13 +75,16 @@ export default function About() {
             <div className="gold-line" />
           </Reveal>
           <div className="grid-2" style={{ gap: '1.5rem' }}>
-            {FUNCTIONS.map((fn, i) => (
-              <Reveal key={fn.title} delay={i * 0.06} style={{ background: 'var(--surface)', padding: '1.6rem', borderLeft: '3px solid var(--gold)' }}>
-                <div style={{ fontSize: '1.5rem', marginBottom: '0.7rem' }}>{fn.icon}</div>
-                <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem' }}>{fn.title}</h3>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{fn.desc}</p>
-              </Reveal>
-            ))}
+            {FUNCTIONS.map((fn, i) => {
+              const Icon = fn.icon;
+              return (
+                <Reveal key={fn.title} delay={i * 0.06} style={{ background: 'var(--surface)', padding: '1.6rem', borderLeft: '3px solid var(--gold)' }}>
+                  <div style={{ marginBottom: '0.7rem' }}><Icon size={28} strokeWidth={1.75} aria-hidden="true" /></div>
+                  <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem' }}>{fn.title}</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{fn.desc}</p>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -100,7 +101,10 @@ export default function About() {
               <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '2rem' }}>
                 The NiMSA South East Region holds the distinction of hosting the <strong>inaugural MAK NiMSA Health Week</strong>, through EBSUMSA in Abakaliki.
               </p>
-              <Magnetic as={Link} to="/campaigns" className="btn btn-gold">View Our Campaigns →</Magnetic>
+              <Magnetic as={Link} to="/campaigns" className="pill-btn pill-btn--lime">
+                View Our Campaigns
+                <span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={2} /></span>
+              </Magnetic>
             </div>
           </Reveal>
         </div>
@@ -140,8 +144,14 @@ export default function About() {
             <h2 style={{ color: 'white', marginBottom: '1rem' }}>Join the Ever Solid Region</h2>
             <p style={{ color: 'rgba(255,255,255,0.75)', maxWidth: 480, margin: '0 auto 2rem' }}>Be part of a legacy of excellence, advocacy, and compassionate service.</p>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Magnetic as={Link} to="/join" className="btn btn-gold btn-lg">Join NiMSA SE</Magnetic>
-              <Magnetic as={Link} to="/leadership" className="btn btn-outline btn-lg" style={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)' }}>Meet Our Leaders</Magnetic>
+              <Magnetic as={Link} to="/join" className="pill-btn pill-btn--lime pill-btn--lg">
+                Join NiMSA SE
+                <span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={2} /></span>
+              </Magnetic>
+              <Magnetic as={Link} to="/leadership" className="pill-btn pill-btn--outline pill-btn--on-dark pill-btn--lg">
+                Meet Our Leaders
+                <span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={2} /></span>
+              </Magnetic>
             </div>
           </Reveal>
         </div>

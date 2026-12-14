@@ -32,6 +32,35 @@
   --badge-orange-bg: #FFE3D8; --badge-orange-fg: #B3401A;
   color-scheme: light;
 
+  /* Hero and nav follow the theme (no fixed green block). Light: soft off-white with
+     dark green type. Dark: near-black with lime. The hero photo fades into --hero-bg. */
+  --hero-bg:        #F3F5F0;
+  --hero-bg-rgb:    243,245,240;
+  --hero-ink:       #0F3B27;
+  --hero-muted:     #4C5F53;
+  --hero-accent:    #1F7A4D;
+  --hero-accent-hi: #92FF5F;   /* highlighter under "region." */
+  --hero-card:      rgba(15,59,39,0.05);
+  --hero-card-line: rgba(15,59,39,0.14);
+  --hero-strip:     rgba(15,59,39,0.30);
+  --hero-glow:      rgba(146,255,95,0.22);
+
+  --nav-ink:        rgba(15,59,39,0.82);
+  --nav-ink-strong: #0A2B1C;
+  --nav-sub:        rgba(15,59,39,0.55);
+  --nav-accent:     #1F7A4D;
+  --nav-accent-line:rgba(31,122,77,0.38);
+  --nav-accent-bg:  rgba(31,122,77,0.10);
+  --nav-pill-bg:    rgba(255,255,255,0.62);
+  --nav-pill-line:  rgba(15,59,39,0.12);
+  --nav-hover-bg:   rgba(15,59,39,0.07);
+  --nav-active-bg:  #0F3B27;
+  --nav-active-ink: #92FF5F;
+  --nav-menu-bg:    #FFFFFF;
+  --nav-scrolled-bg:rgba(243,245,240,0.84);
+  --nav-scrolled-line: rgba(15,59,39,0.10);
+  --nav-shadow:     0 8px 28px rgba(15,59,39,0.10);
+
   --shadow-xs:  0 1px 2px rgba(15,59,39,0.06);
   --shadow-sm:  0 1px 2px rgba(15,59,39,0.05), 0 4px 14px rgba(15,59,39,0.06);
   --shadow-md:  0 2px 4px rgba(15,59,39,0.05), 0 10px 28px rgba(15,59,39,0.10);
@@ -62,6 +91,32 @@
 /* Dark theme: data-theme is set on <html> before first paint by the inline script in
    index.html (saved choice, else the OS setting), so there's no light flash. */
 :root[data-theme="dark"] {
+  --hero-bg:        #08140E;
+  --hero-bg-rgb:    8,20,14;
+  --hero-ink:       #F2F5F1;
+  --hero-muted:     #A9B5AD;
+  --hero-accent:    #92FF5F;
+  --hero-accent-hi: transparent;
+  --hero-card:      rgba(247,249,247,0.07);
+  --hero-card-line: rgba(247,249,247,0.16);
+  --hero-strip:     rgba(242,245,241,0.30);
+  --hero-glow:      rgba(146,255,95,0.12);
+
+  --nav-ink:        rgba(247,249,247,0.86);
+  --nav-ink-strong: #FFFFFF;
+  --nav-sub:        rgba(255,255,255,0.6);
+  --nav-accent:     #92FF5F;
+  --nav-accent-line:rgba(146,255,95,0.4);
+  --nav-accent-bg:  rgba(146,255,95,0.14);
+  --nav-pill-bg:    rgba(247,249,247,0.08);
+  --nav-pill-line:  rgba(247,249,247,0.16);
+  --nav-hover-bg:   rgba(247,249,247,0.10);
+  --nav-active-bg:  rgba(146,255,95,0.16);
+  --nav-active-ink: #92FF5F;
+  --nav-menu-bg:    #0F3B27;
+  --nav-scrolled-bg:rgba(8,20,14,0.80);
+  --nav-scrolled-line: rgba(146,255,95,0.18);
+  --nav-shadow:     0 8px 32px rgba(0,0,0,0.30);
   --cream:          #0A2B1C;   /* page background */
   --surface:        #0F3B27;   /* cards, forms */
   --green-pale:     #0C3322;   /* alternate section background */
@@ -91,3 +146,8 @@
 .theme-switching, .theme-switching * {
   transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
 }
+
+/* Circle reveal on theme switch (see ThemeToggle): only the clip-path animation runs,
+   so the default cross-fade between old and new snapshots is turned off. */
+.vt-theme::view-transition-old(root),
+.vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

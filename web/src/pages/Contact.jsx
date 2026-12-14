@@ -1,6 +1,8 @@
 import { Helmet } from 'react-helmet-async';
+import { Mail, MessageCircle, Send } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
+import { ActionForm, ActionButton } from '../components/ActionForm';
 
 export default function Contact() {
   const data = useLiveData('/contact');
@@ -22,7 +24,7 @@ export default function Contact() {
           <div className="grid-2" style={{ gap: '3rem', alignItems: 'start' }}>
             <Reveal>
               <h2 style={{ marginBottom: '1.5rem' }}>Send Us a Message</h2>
-              <form action="https://formspree.io/f/xvzwjpqd" method="POST" className="card" style={{ padding: '2rem' }}>
+              <ActionForm action="https://formspree.io/f/xvzwjpqd" className="card" style={{ padding: '2rem' }}>
                 <input type="hidden" name="form-type" value="Contact" />
                 <div className="duo-grid">
                   <div className="form-group">
@@ -51,21 +53,21 @@ export default function Contact() {
                   <label className="form-label">Message *</label>
                   <textarea name="message" className="form-control" placeholder="How can we help you?" required style={{ minHeight: 150 }} />
                 </div>
-                <button type="submit" className="btn btn-green btn-lg" style={{ width: '100%', justifyContent: 'center' }}>Send Message</button>
-              </form>
+                <ActionButton icon={Send} block successText="Message sent">Send message</ActionButton>
+              </ActionForm>
             </Reveal>
 
             <Reveal delay={0.15}>
               <h2 style={{ marginBottom: '1.5rem' }}>Direct Contact</h2>
               <div style={{ display: 'flex', gap: '1rem', padding: '1.2rem', background: 'var(--green-pale)', marginBottom: '1rem', border: '1px solid var(--border)' }}>
-                <div style={{ width: 44, height: 44, background: 'var(--green-primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>✉</div>
+                <div style={{ width: 44, height: 44, background: 'var(--green-primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Mail size={20} strokeWidth={1.75} aria-hidden="true" /></div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Official Email</div>
                   <a href={`mailto:${settings.email || 'nimsa.se@gmail.com'}`}>{settings.email || 'nimsa.se@gmail.com'}</a>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '1rem', padding: '1.2rem', background: 'var(--green-pale)', marginBottom: '1rem', border: '1px solid var(--border)' }}>
-                <div style={{ width: 44, height: 44, background: '#25D366', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>💬</div>
+                <div style={{ width: 44, height: 44, background: '#25D366', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" /></div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>WhatsApp</div>
                   <a href={`https://wa.me/${settings.whatsappNumber || ''}`} target="_blank" rel="noopener" style={{ color: '#25D366' }}>Chat with us on WhatsApp →</a>
@@ -74,10 +76,10 @@ export default function Contact() {
 
               <h3 style={{ margin: '2rem 0 1rem', fontSize: '1rem' }}>Follow Us</h3>
               <div style={{ display: 'flex', gap: '0.8rem', flexWrap: 'wrap' }}>
-                <a href={settings.facebook || '#'} target="_blank" rel="noopener" className="btn btn-sm" style={{ background: '#1877f2', color: 'white' }}>Facebook</a>
-                <a href={settings.instagram || '#'} target="_blank" rel="noopener" className="btn btn-sm" style={{ background: 'linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)', color: 'white' }}>Instagram</a>
-                <a href={settings.twitter || '#'} target="_blank" rel="noopener" className="btn btn-sm" style={{ background: '#000', color: 'white', borderColor: 'rgba(255,255,255,0.25)' }}>X / Twitter</a>
-                <a href={settings.snapchat || '#'} target="_blank" rel="noopener" className="btn btn-sm" style={{ background: '#FFFC00', color: 'black' }}>Snapchat</a>
+                <a href={settings.facebook || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: '#1877f2', color: 'white' }}>Facebook</a>
+                <a href={settings.instagram || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: 'linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)', color: 'white' }}>Instagram</a>
+                <a href={settings.twitter || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: '#000', color: 'white', borderColor: 'rgba(255,255,255,0.25)' }}>X / Twitter</a>
+                <a href={settings.snapchat || '#'} target="_blank" rel="noopener" className="pill-btn pill-btn--sm pill-btn--plain" style={{ background: '#FFFC00', color: 'black' }}>Snapchat</a>
               </div>
 
               <div style={{ background: 'var(--green-pale)', padding: '1.5rem', marginTop: '2rem', border: '1px solid var(--border)' }}>

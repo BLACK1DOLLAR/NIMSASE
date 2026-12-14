@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Eye, ArrowDown, Mail } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
-import AdminNotice from '../components/AdminNotice';
+import { ActionForm, ActionButton } from '../components/ActionForm';
 
 export default function Bulletin() {
   const data = useLiveData('/bulletin');
@@ -32,8 +33,14 @@ export default function Bulletin() {
                 <h2 style={{ color: 'white', margin: '1rem 0 0.8rem' }}>{featured.title}</h2>
                 <p style={{ color: 'rgba(255,255,255,0.72)', marginBottom: '1.5rem' }}>{featured.summary}</p>
                 <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                  <a href={featured.pdfUrl} target="_blank" rel="noopener" className="btn btn-gold">Download PDF</a>
-                  <a href={featured.pdfUrl} target="_blank" rel="noopener" className="btn btn-outline" style={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)' }}>👁 Read Online</a>
+                  <a href={featured.pdfUrl} target="_blank" rel="noopener" className="pill-btn pill-btn--lime">
+                    Download PDF
+                    <span className="pill-btn-dot" aria-hidden="true"><ArrowDown size={16} strokeWidth={2} /></span>
+                  </a>
+                  <a href={featured.pdfUrl} target="_blank" rel="noopener" className="pill-btn pill-btn--outline pill-btn--on-dark">
+                    Read Online
+                    <span className="pill-btn-dot" aria-hidden="true"><Eye size={16} strokeWidth={2} /></span>
+                  </a>
                 </div>
               </div>
               <div style={{ textAlign: 'center' }}>
@@ -52,7 +59,7 @@ export default function Bulletin() {
                 <div className="gold-line" />
               </Reveal>
               <div style={{ maxWidth: 400, margin: '0 auto 2rem' }}>
-                <input type="text" className="form-control" placeholder="🔍 Search bulletins by month or year..." value={q} onChange={e => setQ(e.target.value)} />
+                <input type="text" className="form-control" placeholder="Search bulletins by month or year..." value={q} onChange={e => setQ(e.target.value)} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: '1.2rem' }}>
                 {filtered.map((b, i) => (
@@ -70,8 +77,14 @@ export default function Bulletin() {
                       <div style={{ fontWeight: 700, fontSize: '0.93rem', marginBottom: '0.4rem' }}>{b.title}</div>
                       <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.8rem' }}>{b.summary?.slice(0, 80)}...</p>
                       <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <a href={b.pdfUrl} target="_blank" rel="noopener" className="btn btn-sm btn-gold">Download</a>
-                        <a href={b.pdfUrl} target="_blank" rel="noopener" className="btn btn-sm btn-outline-gold">Read</a>
+                        <a href={b.pdfUrl} target="_blank" rel="noopener" className="pill-btn pill-btn--dark pill-btn--sm">
+                          Download
+                          <span className="pill-btn-dot" aria-hidden="true"><ArrowDown size={14} strokeWidth={2} /></span>
+                        </a>
+                        <a href={b.pdfUrl} target="_blank" rel="noopener" className="pill-btn pill-btn--outline pill-btn--sm">
+                          Read
+                          <span className="pill-btn-dot" aria-hidden="true"><Eye size={14} strokeWidth={2} /></span>
+                        </a>
                       </div>
                     </div>
                   </Reveal>
@@ -84,12 +97,11 @@ export default function Bulletin() {
             <div className="eyebrow">Stay Connected</div>
             <h3 style={{ margin: '0.8rem 0' }}>Get The Pulse in Your Inbox</h3>
             <p style={{ color: 'var(--text-muted)', maxWidth: 400, margin: '0 auto 1.5rem' }}>Subscribe to receive the NiMSA SE monthly bulletin directly in your email.</p>
-            <form action="https://formspree.io/f/xvzwjpqd" method="POST" style={{ display: 'flex', gap: '0.8rem', maxWidth: 400, margin: '0 auto', flexWrap: 'wrap' }}>
+            <ActionForm action="https://formspree.io/f/xvzwjpqd" style={{ display: 'flex', gap: '0.8rem', maxWidth: 400, margin: '0 auto', flexWrap: 'wrap' }}>
               <input type="email" name="email" placeholder="your@email.com" className="form-control" style={{ flex: 1, minWidth: 200 }} required />
-              <button type="submit" className="btn btn-gold">Subscribe</button>
-            </form>
+              <ActionButton icon={Mail} successText="Subscribed">Subscribe</ActionButton>
+            </ActionForm>
           </Reveal>
-          <AdminNotice href="/admin/bulletin">Manage bulletins — upload new issues and manage the archive.</AdminNotice>
         </div>
       </section>
     </>

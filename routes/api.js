@@ -24,15 +24,17 @@ router.get('/settings', async (req, res, next) => {
 
 router.get('/home', async (req, res, next) => {
   try {
-    const [settings, upcomingEvents, latestBulletin, featuredExecs, latestNews, institutionsCount] = await Promise.all([
+    const [settings, upcomingEvents, recentEvents, latestBulletin, featuredExecs, latestNews, institutionsCount, photo] = await Promise.all([
       getSettings(),
       Event.find({ status: 'upcoming' }).sort({ date: 1 }).limit(3),
-      Bulletin.findOne({ featured: true }),
+      Event.find({ status: 'past' }).sort({ date: -1 }).limit(3),
+      Bulletin.findOne({ featured: true }).then(b => b || Bulletin.findOne().sort({ createdAt: -1 })),
       Executive.find().sort({ order: 1 }).limit(3),
-      News.find().sort({ createdAt: -1 }).limit(3),
+      News.find().sort({ date: -1, createdAt: -1 }).limit(4),
       Institution.countDocuments(),
+      Gallery.findOne().sort({ createdAt: -1 }),
     ]);
-    res.json({ settings, upcomingEvents, latestBulletin, featuredExecs, latestNews, institutionsCount });
+    res.json({ settings, upcomingEvents, recentEvents, latestBulletin, featuredExecs, latestNews, institutionsCount, aboutPhoto: photo?.url || '' });
   } catch (e) { next(e); }
 });
 

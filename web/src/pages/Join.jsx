@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Megaphone, BookOpen, Globe, Handshake, Trophy, HeartPulse, Hand, MessageCircle, ArrowUpRight, ArrowDown } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
 import { apiGet } from '../lib/api';
+import { ActionForm, ActionButton } from '../components/ActionForm';
 
 const BENEFITS = [
-  { icon: '🗣️', title: 'Advocacy & Representation', desc: 'Your voice at the national NiMSA level and beyond.' },
-  { icon: '📚', title: 'Academic Resources', desc: 'Access to past questions, clinical guides, and study materials.' },
-  { icon: '🌐', title: 'IFMSA Exchange Access', desc: 'International medical exchange opportunities.' },
-  { icon: '🤝', title: 'Networking', desc: 'Connect with 2,400+ students across member schools.' },
-  { icon: '🏆', title: 'Competitions & Awards', desc: 'Southeast Literary Awards, academic competitions, and more.' },
-  { icon: '🏥', title: 'Health Outreach', desc: 'Participate in community health campaigns and outreaches.' },
+  { icon: Megaphone, title: 'Advocacy & Representation', desc: 'Your voice at the national NiMSA level and beyond.' },
+  { icon: BookOpen, title: 'Academic Resources', desc: 'Access to past questions, clinical guides, and study materials.' },
+  { icon: Globe, title: 'IFMSA Exchange Access', desc: 'International medical exchange opportunities.' },
+  { icon: Handshake, title: 'Networking', desc: 'Connect with 2,400+ students across member schools.' },
+  { icon: Trophy, title: 'Competitions & Awards', desc: 'Southeast Literary Awards, academic competitions, and more.' },
+  { icon: HeartPulse, title: 'Health Outreach', desc: 'Participate in community health campaigns and outreaches.' },
 ];
 
 export default function Join() {
@@ -38,15 +40,18 @@ export default function Join() {
             <Reveal>
               <h2 style={{ marginBottom: '1.5rem' }}>Why Join NiMSA SE?</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {BENEFITS.map(b => (
-                  <div key={b.title} style={{ display: 'flex', gap: '1rem', padding: '1rem', background: 'var(--surface)', border: '1px solid var(--border)' }}>
-                    <div style={{ fontSize: '1.5rem' }}>{b.icon}</div>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--heading)' }}>{b.title}</div>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{b.desc}</div>
+                {BENEFITS.map(b => {
+                  const Icon = b.icon;
+                  return (
+                    <div key={b.title} style={{ display: 'flex', gap: '1rem', padding: '1rem', background: 'var(--surface)', border: '1px solid var(--border)' }}>
+                      <div style={{ flexShrink: 0 }}><Icon size={28} strokeWidth={1.75} aria-hidden="true" /></div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--heading)' }}>{b.title}</div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{b.desc}</div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </Reveal>
 
@@ -55,7 +60,7 @@ export default function Join() {
                 <div style={{ background: 'var(--surface)', padding: '2.5rem', boxShadow: 'var(--shadow-xl)' }}>
                   <h3 style={{ marginBottom: '0.4rem' }}>Member Registration Form</h3>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Complete your official NiMSA SE membership registration.</p>
-                  <form action="https://formspree.io/f/xvzwjpqd" method="POST">
+                  <ActionForm action="https://formspree.io/f/xvzwjpqd">
                     <input type="hidden" name="form-type" value="Member Registration" />
                     <div className="form-group">
                       <label className="form-label">Full Name *</label>
@@ -88,19 +93,31 @@ export default function Join() {
                       <label className="form-label">WhatsApp Number *</label>
                       <input type="tel" name="whatsapp" className="form-control" placeholder="+234 800 000 0000" required />
                     </div>
-                    <button type="submit" className="btn btn-gold" style={{ width: '100%', justifyContent: 'center', marginTop: '0.5rem' }}>Submit Registration</button>
-                  </form>
+                    <div style={{ marginTop: '0.5rem' }}>
+                      <ActionButton icon={ArrowDown} block successText="You're registered">Submit registration</ActionButton>
+                    </div>
+                  </ActionForm>
                 </div>
               ) : (
                 <div style={{ background: 'var(--surface)', padding: '2.5rem', textAlign: 'center', boxShadow: 'var(--shadow-xl)' }}>
-                  <div style={{ width: 70, height: 70, borderRadius: '50%', background: 'var(--green-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: '2rem' }}>👋</div>
+                  <div style={{ width: 70, height: 70, borderRadius: '50%', background: 'var(--green-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}><Hand size={28} strokeWidth={1.75} aria-hidden="true" /></div>
                   <h3 style={{ marginBottom: '0.8rem' }}>Create Your Account First</h3>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '2rem' }}>To submit your membership registration, you'll need a NiMSA SE account. It only takes a minute!</p>
-                  <a href="/auth/register" className="btn btn-gold btn-lg" style={{ width: '100%', justifyContent: 'center', marginBottom: '1rem' }}>Create Account</a>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <a href="/auth/register" className="pill-btn pill-btn--lime pill-btn--lg pill-btn--block">
+                      Create Account
+                      <span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={2} /></span>
+                    </a>
+                  </div>
                   <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>Already have an account? <a href="/auth/login">Sign in</a></p>
                   <div style={{ height: 1, background: 'var(--border)', margin: '1.5rem 0' }} />
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Or reach us directly on WhatsApp:</p>
-                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="btn btn-whatsapp" style={{ width: '100%', justifyContent: 'center', marginTop: '0.8rem' }}>💬 WhatsApp NiMSA SE</a>
+                  <div style={{ marginTop: '0.8rem' }}>
+                    <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="pill-btn pill-btn--whatsapp pill-btn--block">
+                      WhatsApp NiMSA SE
+                      <span className="pill-btn-dot" aria-hidden="true"><MessageCircle size={16} strokeWidth={2} /></span>
+                    </a>
+                  </div>
                 </div>
               )}
             </Reveal>

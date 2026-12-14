@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { ArrowUpRight } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
 
@@ -23,7 +24,10 @@ function EventCard({ event, i }) {
         <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>{event.description}</p>
       </div>
       <div style={{ padding: '0.8rem 1.2rem', borderTop: '1px solid var(--green-light)' }}>
-        <a href={event.registrationLink} target="_blank" rel="noopener" className="btn btn-gold btn-sm" style={{ width: '100%', justifyContent: 'center' }}>Register</a>
+        <a href={event.registrationLink} target="_blank" rel="noopener" className="pill-btn pill-btn--lime pill-btn--sm pill-btn--block">
+          Register
+          <span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={14} strokeWidth={2} /></span>
+        </a>
       </div>
     </Reveal>
   );
@@ -53,8 +57,7 @@ export default function Events() {
         <div className="container">
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '3rem' }}>
             {TYPES.map(t => (
-              <button key={t} onClick={() => setType(t)} className="btn btn-sm"
-                style={{ background: type === t ? 'var(--green-primary)' : 'transparent', color: type === t ? 'white' : 'var(--text-muted)', border: '1.5px solid var(--border)' }}>
+              <button key={t} type="button" onClick={() => setType(t)} className="chip" aria-pressed={type === t}>
                 {t === 'all' ? 'All Events' : `${t}s`}
               </button>
             ))}

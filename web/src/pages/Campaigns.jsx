@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { Baby, Leaf, Venus, Stethoscope, Bug, Landmark, Apple, Flame, Hospital, Clock, ArrowUpRight, MessageCircle } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
 
 const CAMPAIGNS = [
-  { icon: '🤱', title: 'Maternal Mortality Prevention', states: 'All 5 SE States', status: 'Ongoing', desc: 'Community education on maternal health, hospital-based outreaches, and awareness campaigns aimed at reducing the high maternal death rates across the Southeast.', color: '#ad1457' },
-  { icon: '🌿', title: 'Climate Change & Environmental Health', states: 'Enugu & Anambra', status: 'Ongoing', desc: 'Campaigns to halt local drivers of climate change — deforestation, poor waste management, and industrial pollution — that worsen respiratory and infectious diseases.', color: '#1D5A3C' },
-  { icon: '🚺', title: 'Sexual & Reproductive Health Outreach', states: 'Abia & Imo States', status: 'Ongoing', desc: 'Targeting secondary school girls across the Southeast, this outreach promotes early awareness of reproductive rights, cervical cancer screening, and family planning.', color: '#6a1b9a' },
-  { icon: '🩺', title: 'Hypertension & Cardiovascular Screening', states: 'Enugu State', status: 'Upcoming', desc: 'Free blood pressure screenings, lifestyle counselling, and education sessions at markets, churches, and community centres across Enugu State.', color: '#c62828' },
-  { icon: '🦟', title: 'Malaria Prevention Drive', states: 'Imo & Ebonyi States', status: 'Completed', desc: 'Mass distribution of insecticide-treated mosquito nets, community education on malaria prevention, and free malaria rapid diagnostic tests.', color: '#00695c' },
-  { icon: '🏛️', title: 'Medicine & Politics Mentorship', states: 'All 5 SE States', status: 'Ongoing', desc: 'A mentorship programme preparing medical students for leadership roles in healthcare administration, policy-making, and broader socio-political spaces.', color: '#1565c0' },
-  { icon: '🍎', title: 'Operation 3-for-3', states: 'All 5 SE States', status: 'Ongoing', desc: 'The Student Nutrition Support Initiative — a cross-regional NiMSA collaboration the South East takes part in, aimed at improving nutrition access for medical students under academic and financial strain.', color: '#e65100' },
+  { icon: Baby, title: 'Maternal Mortality Prevention', states: 'All 5 SE States', status: 'Ongoing', desc: 'Community education on maternal health, hospital-based outreaches, and awareness campaigns aimed at reducing the high maternal death rates across the Southeast.', color: '#ad1457' },
+  { icon: Leaf, title: 'Climate Change & Environmental Health', states: 'Enugu & Anambra', status: 'Ongoing', desc: 'Campaigns to halt local drivers of climate change — deforestation, poor waste management, and industrial pollution — that worsen respiratory and infectious diseases.', color: '#1D5A3C' },
+  { icon: Venus, title: 'Sexual & Reproductive Health Outreach', states: 'Abia & Imo States', status: 'Ongoing', desc: 'Targeting secondary school girls across the Southeast, this outreach promotes early awareness of reproductive rights, cervical cancer screening, and family planning.', color: '#6a1b9a' },
+  { icon: Stethoscope, title: 'Hypertension & Cardiovascular Screening', states: 'Enugu State', status: 'Upcoming', desc: 'Free blood pressure screenings, lifestyle counselling, and education sessions at markets, churches, and community centres across Enugu State.', color: '#c62828' },
+  { icon: Bug, title: 'Malaria Prevention Drive', states: 'Imo & Ebonyi States', status: 'Completed', desc: 'Mass distribution of insecticide-treated mosquito nets, community education on malaria prevention, and free malaria rapid diagnostic tests.', color: '#00695c' },
+  { icon: Landmark, title: 'Medicine & Politics Mentorship', states: 'All 5 SE States', status: 'Ongoing', desc: 'A mentorship programme preparing medical students for leadership roles in healthcare administration, policy-making, and broader socio-political spaces.', color: '#1565c0' },
+  { icon: Apple, title: 'Operation 3-for-3', states: 'All 5 SE States', status: 'Ongoing', desc: 'The Student Nutrition Support Initiative — a cross-regional NiMSA collaboration the South East takes part in, aimed at improving nutrition access for medical students under academic and financial strain.', color: '#e65100' },
 ];
 
 const CAREERS = [
@@ -43,10 +44,13 @@ export default function Campaigns() {
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>Flagship Program</div>
                 <h2 style={{ color: 'white', margin: '1rem 0 0.8rem' }}>MAK NiMSA Health Week</h2>
                 <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '1rem' }}>Named in honour of <strong style={{ color: 'var(--gold)' }}>Mustapha, Aisha, and Kabiru</strong> — three medical students tragically lost in the 2023 boat mishap.</p>
-                <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="btn btn-gold">Volunteer for Next Edition →</a>
+                <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="pill-btn pill-btn--lime">
+                  Volunteer for Next Edition
+                  <span className="pill-btn-dot" aria-hidden="true"><MessageCircle size={16} strokeWidth={2} /></span>
+                </a>
               </div>
               <div style={{ textAlign: 'center', padding: '1.5rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(146,255,95,0.2)', minWidth: 160 }}>
-                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🕯️</div>
+                <div style={{ marginBottom: '0.5rem' }}><Flame size={40} strokeWidth={1.75} aria-hidden="true" /></div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--gold)' }}>M·A·K</div>
                 <div style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase' }}>In Memoriam</div>
               </div>
@@ -59,22 +63,28 @@ export default function Campaigns() {
             <div className="gold-line" />
           </Reveal>
           <div className="grid-3">
-            {CAMPAIGNS.map((c, i) => (
-              <Reveal key={c.title} delay={i * 0.06} className="card">
-                <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(135deg,${c.color}CC,${c.color}88)` }}>
-                  <div style={{ textAlign: 'center', color: 'white' }}>
-                    <div style={{ fontSize: '2.8rem', marginBottom: '0.5rem' }}>{c.icon}</div>
-                    <span style={{ background: 'rgba(255,255,255,0.2)', fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', padding: '0.22rem 0.75rem' }}>{c.status}</span>
+            {CAMPAIGNS.map((c, i) => {
+              const Icon = c.icon;
+              return (
+                <Reveal key={c.title} delay={i * 0.06} className="card">
+                  <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(135deg,${c.color}CC,${c.color}88)` }}>
+                    <div style={{ textAlign: 'center', color: 'white' }}>
+                      <div style={{ marginBottom: '0.7rem' }}><Icon size={52} strokeWidth={1.5} aria-hidden="true" /></div>
+                      <span style={{ background: 'rgba(255,255,255,0.2)', fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', padding: '0.22rem 0.75rem' }}>{c.status}</span>
+                    </div>
                   </div>
-                </div>
-                <div style={{ padding: '1.5rem' }}>
-                  <h3 style={{ fontSize: '1rem', marginBottom: '0.35rem' }}>{c.title}</h3>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--gold-text)', fontWeight: 600, marginBottom: '0.7rem' }}>{c.states}</div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>{c.desc}</p>
-                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="btn btn-sm btn-green">Volunteer →</a>
-                </div>
-              </Reveal>
-            ))}
+                  <div style={{ padding: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1rem', marginBottom: '0.35rem' }}>{c.title}</h3>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--gold-text)', fontWeight: 600, marginBottom: '0.7rem' }}>{c.states}</div>
+                    <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>{c.desc}</p>
+                    <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="pill-btn pill-btn--dark pill-btn--sm">
+                      Volunteer
+                      <span className="pill-btn-dot" aria-hidden="true"><MessageCircle size={14} strokeWidth={2} /></span>
+                    </a>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -96,12 +106,15 @@ export default function Campaigns() {
                       <h3 style={{ fontSize: '0.95rem', margin: 0 }}>{job.title}</h3>
                       <span className={`badge ${job.badge}`}>{job.type}</span>
                     </div>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>🏥 {job.org}</p>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><Hospital size={14} strokeWidth={1.75} aria-hidden="true" />{job.org}</p>
                     <p style={{ fontSize: '0.83rem' }}>{job.desc}</p>
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.8rem' }}>⏰ {job.deadline}</div>
-                    <Link to="/contact" className="btn btn-sm btn-gold">Apply / Enquire</Link>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.35rem' }}><Clock size={14} strokeWidth={1.75} aria-hidden="true" />{job.deadline}</div>
+                    <Link to="/contact" className="pill-btn pill-btn--lime pill-btn--sm">
+                      Apply / Enquire
+                      <span className="pill-btn-dot" aria-hidden="true"><ArrowUpRight size={14} strokeWidth={2} /></span>
+                    </Link>
                   </div>
                 </div>
               </Reveal>

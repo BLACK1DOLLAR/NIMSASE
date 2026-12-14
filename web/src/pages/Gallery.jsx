@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Camera, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import { AnimatePresence, motion } from 'framer-motion';
 import Reveal from '../components/Reveal';
-import AdminNotice from '../components/AdminNotice';
 
 const CATS = [
   { key: 'all', label: 'All Photos' },
@@ -48,8 +48,7 @@ export default function Gallery() {
         <div className="container">
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '3rem' }}>
             {CATS.map(c => (
-              <button key={c.key} onClick={() => setCat(c.key)} className="btn btn-sm"
-                style={{ background: cat === c.key ? 'var(--green-primary)' : 'transparent', color: cat === c.key ? 'white' : 'var(--text-muted)', border: '1.5px solid var(--border)' }}>
+              <button key={c.key} type="button" onClick={() => setCat(c.key)} className="chip" aria-pressed={cat === c.key}>
                 {c.label}
               </button>
             ))}
@@ -65,12 +64,11 @@ export default function Gallery() {
             </div>
           ) : (
             <div style={{ textAlign: 'center', padding: '4rem 0' }}>
-              <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📷</div>
+              <div style={{ marginBottom: '1rem' }}><Camera size={40} strokeWidth={1.75} aria-hidden="true" /></div>
               <h3 style={{ color: 'var(--text-muted)' }}>No photos yet</h3>
               <p style={{ color: 'var(--text-muted)', maxWidth: 400, margin: '0.8rem auto 0' }}>Photos from regional events and outreaches will appear here once uploaded.</p>
             </div>
           )}
-          <AdminNotice href="/admin/gallery">Manage gallery photos — upload, categorise, and delete photos from all events and activities.</AdminNotice>
         </div>
       </section>
 
@@ -81,10 +79,10 @@ export default function Gallery() {
             style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.95)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}
             onClick={() => setLightbox(null)}
           >
-            <button onClick={() => setLightbox(null)} aria-label="Close" style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'none', border: 'none', color: 'white', fontSize: '2rem', cursor: 'pointer', minWidth: 44, minHeight: 44 }}>✕</button>
-            <button onClick={(e) => { e.stopPropagation(); setLightbox(i => (i - 1 + filtered.length) % filtered.length); }} aria-label="Previous" style={{ position: 'absolute', left: '1.5rem', top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', width: 48, height: 48, borderRadius: '50%', cursor: 'pointer', fontSize: '1.5rem' }}>‹</button>
+            <button type="button" className="icon-btn" onClick={() => setLightbox(null)} aria-label="Close" style={{ position: 'absolute', top: '1.5rem', right: '1.5rem' }}><X size={22} strokeWidth={1.75} aria-hidden="true" /></button>
+            <button type="button" className="icon-btn" onClick={(e) => { e.stopPropagation(); setLightbox(i => (i - 1 + filtered.length) % filtered.length); }} aria-label="Previous" style={{ position: 'absolute', left: '1.5rem', top: '50%', transform: 'translateY(-50%)' }}><ChevronLeft size={22} strokeWidth={1.75} aria-hidden="true" /></button>
             <img src={filtered[lightbox].url} alt={filtered[lightbox].caption} style={{ maxWidth: '90vw', maxHeight: '80vh', objectFit: 'contain' }} onClick={e => e.stopPropagation()} />
-            <button onClick={(e) => { e.stopPropagation(); setLightbox(i => (i + 1) % filtered.length); }} aria-label="Next" style={{ position: 'absolute', right: '1.5rem', top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', width: 48, height: 48, borderRadius: '50%', cursor: 'pointer', fontSize: '1.5rem' }}>›</button>
+            <button type="button" className="icon-btn" onClick={(e) => { e.stopPropagation(); setLightbox(i => (i + 1) % filtered.length); }} aria-label="Next" style={{ position: 'absolute', right: '1.5rem', top: '50%', transform: 'translateY(-50%)' }}><ChevronRight size={22} strokeWidth={1.75} aria-hidden="true" /></button>
             {filtered[lightbox].caption && <div style={{ color: 'rgba(255,255,255,0.8)', marginTop: '1rem' }}>{filtered[lightbox].caption}</div>}
           </motion.div>
         )}

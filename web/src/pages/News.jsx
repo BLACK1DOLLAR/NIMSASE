@@ -1,7 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
-import AdminNotice from '../components/AdminNotice';
 
 export default function News() {
   const data = useLiveData('/news');
@@ -21,7 +20,6 @@ export default function News() {
 
       <section className="section">
         <div className="container">
-          <AdminNotice href="/admin/news" style={{ marginTop: 0, marginBottom: '2rem' }}>Manage news posts — add, edit, or remove news articles.</AdminNotice>
           {featured && (
             <Reveal className="grid-2" style={{ gap: '2rem', marginBottom: '4rem' }}>
               <div style={{ borderRadius: 0, height: 340, background: 'linear-gradient(135deg,var(--green-primary),var(--green-deep))', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center' }}>

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { CalendarDays, MessageCircle, Mail } from 'lucide-react';
 import useLiveData from '../lib/useLiveData';
 import Reveal from '../components/Reveal';
-import AdminNotice from '../components/AdminNotice';
 
 const CATS = [
   { key: 'rec', label: 'REC' },
@@ -39,7 +39,7 @@ export default function Leadership() {
       <div className="page-hero">
         <div className="page-hero-content">
           <Reveal className="eyebrow">Our Leadership</Reveal>
-          <Reveal delay={0.1}><h1>NiMSA SE Leadership</h1></Reveal>
+          <Reveal delay={0.1}><h1>Our Leaders</h1></Reveal>
           <Reveal delay={0.2}><p>Meet the Regional Executive Council, MSA Presidents, and Standing Committee Representatives.</p></Reveal>
         </div>
       </div>
@@ -48,9 +48,7 @@ export default function Leadership() {
         <div className="container">
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '2.5rem' }}>
             {CATS.map(c => (
-              <button key={c.key} onClick={() => setCat(c.key)}
-                className="btn btn-sm"
-                style={{ background: cat === c.key ? 'var(--green-primary)' : 'transparent', color: cat === c.key ? 'white' : 'var(--text-muted)', border: '1.5px solid var(--border)' }}>
+              <button key={c.key} type="button" onClick={() => setCat(c.key)} className="chip" aria-pressed={cat === c.key}>
                 {c.label} ({counts[c.key]})
               </button>
             ))}
@@ -77,19 +75,28 @@ export default function Leadership() {
                           : <span style={{ color: 'var(--gold-text)', fontWeight: 600, fontSize: '0.76rem', textTransform: 'uppercase' }}>{exec.position}</span>}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.8rem' }}>{exec.school}</div>
-                  {exec.tenure && exec.category !== 'past-coordinator' && <div style={{ marginBottom: '0.5rem' }}><span className="badge badge-blue">📅 {exec.tenure}</span></div>}
+                  {exec.tenure && exec.category !== 'past-coordinator' && <div style={{ marginBottom: '0.5rem' }}><span className="badge badge-blue" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><CalendarDays size={12} strokeWidth={1.75} aria-hidden="true" />{exec.tenure}</span></div>}
                   {exec.bio && !isVacant && <p style={{ fontSize: '0.83rem', color: 'var(--text-body)', padding: '0 1.3rem', marginBottom: '1rem' }}>{exec.bio}</p>}
                   {!isVacant && (exec.whatsapp || exec.email) && (
                     <div style={{ padding: '0.9rem 1.3rem', borderTop: '1px solid var(--green-light)', display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                      {exec.whatsapp && <a href={`https://wa.me/${exec.whatsapp}`} target="_blank" rel="noopener" className="btn btn-whatsapp btn-sm">WhatsApp</a>}
-                      {exec.email && <a href={`mailto:${exec.email}`} className="btn btn-outline-gold btn-sm">Email</a>}
+                      {exec.whatsapp && (
+                        <a href={`https://wa.me/${exec.whatsapp}`} target="_blank" rel="noopener" className="pill-btn pill-btn--whatsapp pill-btn--sm">
+                          WhatsApp
+                          <span className="pill-btn-dot" aria-hidden="true"><MessageCircle size={14} strokeWidth={2} /></span>
+                        </a>
+                      )}
+                      {exec.email && (
+                        <a href={`mailto:${exec.email}`} className="pill-btn pill-btn--outline pill-btn--sm">
+                          Email
+                          <span className="pill-btn-dot" aria-hidden="true"><Mail size={14} strokeWidth={2} /></span>
+                        </a>
+                      )}
                     </div>
                   )}
                 </Reveal>
               );
             })}
           </div>
-          <AdminNotice href="/admin/executives">Manage executives — add, edit or remove REC members and school chapter presidents.</AdminNotice>
         </div>
       </section>
 

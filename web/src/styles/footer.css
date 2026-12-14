@@ -1,0 +1,161 @@
+.site-footer {
+  background: #0F3B27;
+  color: rgba(247, 249, 247, 0.78);
+  padding: 4.5rem 0 0;
+  border-radius: 28px 28px 0 0;
+  margin-top: 0;
+}
+
+:root[data-theme="dark"] .site-footer {
+  background: #072117;
+  border-top: 1px solid rgba(146, 255, 95, 0.18);
+}
+
+.sf-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 2.5rem;
+  padding-bottom: 3.5rem;
+}
+
+.sf-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sf-logo img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sf-name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: #F7F9F7;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.sf-tag {
+  font-size: 0.68rem;
+  color: #92FF5F;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+
+.sf-about {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  max-width: 30ch;
+  margin: 0 0 1.4rem;
+  color: rgba(247, 249, 247, 0.78);
+}
+
+.sf-social {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.sf-soc {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(247, 249, 247, 0.22);
+  color: #CFF1D2;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.sf-soc svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sf-soc:hover,
+.sf-soc:focus-visible {
+  background: #92FF5F;
+  color: #0F3B27;
+  border-color: #92FF5F;
+}
+
+.sf-head {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #F7F9F7;
+  margin: 0 0 1.1rem;
+}
+
+.sf-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.sf-links a {
+  font-size: 0.92rem;
+  color: rgba(247, 249, 247, 0.78);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.sf-links a:hover,
+.sf-links a:focus-visible {
+  color: #92FF5F;
+}
+
+.sf-bottom {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1.4rem 0 1.6rem;
+  border-top: 1px solid rgba(247, 249, 247, 0.12);
+  font-size: 0.8rem;
+  color: rgba(247, 249, 247, 0.62);
+}
+
+.sf-motto {
+  color: #92FF5F;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .sf-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sf-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .sf-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .site-footer {
+    border-radius: 22px 22px 0 0;
+    padding-top: 3.5rem;
+  }
+
+  .sf-bottom {
+    flex-direction: column;
+  }
+}
